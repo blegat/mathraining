@@ -133,7 +133,7 @@
             <li><%= link_to "Tests virtuels", virtualtests_path, :class => "dropdown-item" %></li>
             <li><%= link_to "Concours", contests_path, :class => "dropdown-item" %></li>
             <% if signed_in? && current_user.root? %>
-              <li><%= link_to "Publications", contests_path, :class => "dropdown-item" %></li>
+              <li><%= link_to "Publications", publications_problems_path, :class => "dropdown-item" %></li>
             <% end %>
           </ul>
         </li>
