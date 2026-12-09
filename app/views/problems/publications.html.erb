@@ -1,0 +1,27 @@
+<% provide(:title, "Publications") %>
+
+<% show_archived = params.has_key?(:archived) %>
+
+<h1>Publications</h1>
+
+<table class="table">
+
+<% Problem.where(:status => [:published, :waiting_publication]).where("publication_date IS NOT NULL OR status = ?", Problem.statuses[:waiting_publication]).order(:publication_date).each do |p| %>
+<tr class="<%= p.published? ? 'table-ld-success' : (!p.publication_date.nil? ? 'table-ld-warning' : 'table-ld-danger') %>" style="border-top-width:1px;">
+<td>
+  <% if !p.publication_date.nil? %>
+    <span class="d-none d-md-inline"><%= write_date_only(p.publication_date) %></span>
+    <span class="d-md-none"><%= write_date_only_small(p.publication_date) %></span>
+  <% end %>
+</td>
+<td>
+  <span class="d-none d-md-table-cell"><%= link_to "Problème ##{ p.full_number }", p %></span>
+  <span class="d-md-none"><%= link_to "##{ p.full_number }", p %></span>
+</td>
+<td><%= p.section.short_abbreviation %></td>
+<td>Niv. <%= p.level %></td>
+<td><%= p.nb_solves %> sol<span class="d-none d-md-inline">ution<%= "s" if p.nb_solves > 1 %></span><span class="d-md-none">.</span></td>
+</tr>
+<% end %>
+
+</table>

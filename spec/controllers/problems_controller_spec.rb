@@ -3,6 +3,7 @@ require "spec_helper"
 
 describe ProblemsController, type: :controller, problem: true do
 
+  let(:root) { FactoryBot.create(:root) }
   let(:admin) { FactoryBot.create(:admin) }
   let(:user) { FactoryBot.create(:user, rating: 200) }
   let(:section) { FactoryBot.create(:section) }
@@ -61,10 +62,17 @@ describe ProblemsController, type: :controller, problem: true do
     it { expect(response).to have_controller_post_path_behavior('add_prerequisite', online_problem, :access_refused) }
     it { expect(response).to have_controller_put_path_behavior('delete_prerequisite', online_problem, :access_refused) }
     it { expect(response).to have_controller_post_path_behavior('add_virtualtest', online_problem, :access_refused) }
+    it { expect(response).to have_controller_get_static_path_behavior('publications', :access_refused) }
     
     it "redirects to new format when trying to see a submission" do
       get :show, params: {id: online_problem.id, sub: submission.id}
       expect(response).to redirect_to problem_submission_path(online_problem, submission)
     end
+  end
+  
+  context "if the user is a root" do
+    before { sign_in_controller(root) }
+    
+    it { expect(response).to have_controller_get_static_path_behavior('publications', :ok) }
   end
 end

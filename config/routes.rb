@@ -78,6 +78,9 @@ Rails.application.routes.draw do
       put :mark_reviewed
       put :unmark_reviewed
     end
+    collection do
+      get :publications
+    end
     resources :submissions, only: [:show, :new, :create, :index] # 'index' only via JS
     resources :externalsolutions, only: [:create]
   end

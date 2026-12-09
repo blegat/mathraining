@@ -2,11 +2,11 @@
 class ProblemsController < ApplicationController
   include ProblemConcern
   
-  before_action :signed_in_user, only: [:show, :new, :edit, :edit_explanation, :edit_markscheme, :manage_externalsolutions]
+  before_action :signed_in_user, only: [:show, :new, :edit, :edit_explanation, :edit_markscheme, :manage_externalsolutions, :publications]
   before_action :signed_in_user_danger, only: [:create, :update, :destroy, :order, :put_online, :update_explanation, :update_markscheme, :add_prerequisite, :delete_prerequisite, :add_virtualtest, :mark_favorite, :unmark_favorite, :mark_reviewed, :unmark_reviewed]
   before_action :admin_user, only: [:new, :create, :edit, :update, :destroy, :order, :edit_explanation, :update_explanation, :edit_markscheme, :update_markscheme, :add_prerequisite, :delete_prerequisite, :add_virtualtest, :manage_externalsolutions]
   before_action :corrector_user, only: [:mark_favorite, :unmark_favorite]
-  before_action :root_user, only: [:put_online, :mark_reviewed, :unmark_reviewed]
+  before_action :root_user, only: [:put_online, :mark_reviewed, :unmark_reviewed, :publications]
   
   before_action :get_problem, only: [:show, :edit, :update, :destroy, :edit_explanation, :update_explanation, :edit_markscheme, :update_markscheme, :order, :add_prerequisite, :delete_prerequisite, :add_virtualtest, :put_online, :manage_externalsolutions, :mark_favorite, :unmark_favorite, :mark_reviewed, :unmark_reviewed]
   before_action :get_section, only: [:index, :new, :create]
@@ -193,6 +193,10 @@ class ProblemsController < ApplicationController
   def unmark_reviewed
     @problem.update_attribute(:reviewed, false)
     redirect_to @problem
+  end
+  
+  # Show past/future publications of problems
+  def publications
   end
 
   private
