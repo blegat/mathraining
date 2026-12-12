@@ -62,6 +62,6 @@ every :day, :at => '12:01am' do # 1-minute delay to be sure that Date.today is c
   runner "Problem.auto_archive" # Automatically archive problems that need to be archived today
 end
 
-every :day, :at => '8am' do
+every :day, :at => '8pm' do
   runner "Problem.auto_publish" # Automatically publish problems that need to be published today
 end
