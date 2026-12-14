@@ -128,9 +128,23 @@ describe Problem, problem: true do
       end
     end
     
+    describe "for a prepublished problem" do
+      before do
+        problem.update(:status => :published, :correctors_only => true)
+        user3.update_attribute(:corrector, true)
+      end
+      
+      specify do
+        expect(problem.can_be_seen_by(admin, false)).to eq(true)
+        expect(problem.can_be_seen_by(user1, false)).to eq(false)
+        expect(problem.can_be_seen_by(user3, false)).to eq(true)
+        expect(problem.can_be_seen_by(user1, false, false)).to eq(true) # do not check if published
+      end
+    end
+    
     describe "for a normal offline problem" do    
       before do
-        problem.waiting_publication!
+        problem.update(:status => :waiting_publication, :publication_date => Date.today + 2.days)
         problem.chapters << chapter
         user3.chapters << chapter
       end
@@ -145,6 +159,10 @@ describe Problem, problem: true do
         expect(problem.can_be_seen_by(admin, true)).to eq(true)
         expect(problem.can_be_seen_by(user1, true)).to eq(false)
         expect(problem.can_be_seen_by(user3, true)).to eq(false)
+        
+        # When not checking if published
+        expect(problem.can_be_seen_by(user1, false, false)).to eq(false)
+        expect(problem.can_be_seen_by(user3, false, false)).to eq(true)
       end
     end
     
@@ -177,8 +195,8 @@ describe Problem, problem: true do
     end
   end
   
-  # auto_publish
-  describe "auto_publish" do
+  # auto_prepublish
+  describe "auto_prepublish" do
     let!(:today) { Date.today }
     let!(:section) { FactoryBot.create(:section) }
     let!(:problem_to_publish) { FactoryBot.create(:problem, section: section, status: :waiting_publication, publication_date: today) }
@@ -186,7 +204,7 @@ describe Problem, problem: true do
     let!(:old_max_score) { section.max_score }
     
     before do
-      Problem.auto_publish
+      Problem.auto_prepublish
       problem_to_publish.reload
       problem_to_publish_tomorrow.reload
       section.reload
@@ -194,6 +212,34 @@ describe Problem, problem: true do
     
     specify do
       expect(problem_to_publish.published?).to eq(true)
+      expect(problem_to_publish.correctors_only?).to eq(true)
+      expect(problem_to_publish_tomorrow.waiting_publication?).to eq(true)
+      expect(section.max_score).to eq(old_max_score + problem_to_publish.value)
+    end
+  end
+  
+  # auto_publish
+  describe "auto_publish" do
+    let!(:today) { Date.today }
+    let!(:section) { FactoryBot.create(:section) }
+    let!(:problem_prepublished) { FactoryBot.create(:problem, section: section, status: :published, correctors_only: true, publication_date: today) }
+    let!(:problem_to_publish) { FactoryBot.create(:problem, section: section, status: :waiting_publication, publication_date: today) }
+    let!(:problem_to_publish_tomorrow) { FactoryBot.create(:problem, section: section, status: :waiting_publication, publication_date: today + 1.day) }
+    let!(:old_max_score) { section.max_score }
+    
+    before do
+      Problem.auto_publish
+      problem_prepublished.reload
+      problem_to_publish.reload
+      problem_to_publish_tomorrow.reload
+      section.reload
+    end
+    
+    specify do
+      expect(problem_prepublished.published?).to eq(true)
+      expect(problem_prepublished.correctors_only?).to eq(false)
+      expect(problem_to_publish.published?).to eq(true)
+      expect(problem_to_publish.correctors_only?).to eq(false)
       expect(problem_to_publish_tomorrow.waiting_publication?).to eq(true)
       expect(section.max_score).to eq(old_max_score + problem_to_publish.value)
     end

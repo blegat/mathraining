@@ -1,14 +1,19 @@
 <!-- Message juste avant ou après la publication d'un nouveau problème -->
 
-<% if signed_in? %>
+<% if has_enough_points(current_user) %>
   <% p = Problem.joins(:section).where("publication_date >= ?", Date.today - 1.day).where("publication_date <= ?", Date.today + 1.day).order(:publication_date).first %>
   <% if !p.nil? %>
     <div class="alert alert-info py-2 mt-1 mb-2">
-    Un <%= p.waiting_publication? ? "nouveau problème" : link_to("nouveau problème", p) %> de <b><%= p.section.name.downcase %></b> de <b>niveau <%= p.level %></b> <%= p.waiting_publication? ? "sera" : "a été" %> publié le <b><%= write_date_only(p.publication_date) %> à 20h</b>.
-    <% if p.can_be_seen_by(current_user, false, false) %>
-      Vous <%= p.waiting_publication? ? "aurez" : "avez" %> bien accès à celui-ci !
-    <% else %>
-      Vous n'<%= p.waiting_publication? ? "aurez" : "avez" %> malheureusement pas accès à celui-ci car vous n'avez pas complété tous ses chapitres prérequis.
+    <% see_prepublished = (current_user.corrector? || current_user.admin?) %>
+    <% available = (p.published? && (see_prepublished || !p.correctors_only?)) %>
+    <% can_be_seen = p.can_be_seen_by(current_user, false, false) %>
+    Un <%= available && can_be_seen ? link_to("nouveau problème", p) : "nouveau problème" %> de <b><%= p.section.name.downcase %></b> de <b>niveau <%= p.level %></b> <%= available ? "a été" : "sera" %> <%= "pré" if see_prepublished %>publié le <b><%= write_date_only(p.publication_date) %> à <%= see_prepublished ? "8h" : "20h" %></b>.
+    <% unless current_user.admin? %>
+      <% if can_be_seen %>
+        Vous <%= available ? "avez" : "aurez" %> bien accès à celui-ci !
+      <% else %>
+        Vous n'<%= available ? "avez" : "aurez" %> malheureusement pas accès à celui-ci car vous n'avez pas complété tous ses chapitres prérequis.
+      <% end %>
     <% end %>
     </div>
   <% end %>

@@ -11,13 +11,16 @@ module ProblemsHelper
     problems_without_real_submission_condition = (@no_new_submission ? "OR problems.id NOT IN #{problems_with_real_submission_request(user)}" : "")
     
     section_condition = (!section.nil? ? "problems.section_id = #{section.id} AND" : "")
+    
+    correctors_only_condition = (!user.corrector? ? "problems.correctors_only = #{true} OR" : "")
         
     return Problem.find_by_sql("SELECT problems.id
                                 FROM problems
                                 LEFT JOIN chapters_problems
                                 ON chapters_problems.problem_id = problems.id
-                                WHERE #{section_condition} 
-                                  (problems.status = #{Problem.statuses[:waiting_publication]}
+                                WHERE #{section_condition}
+                                  (#{correctors_only_condition}
+                                   problems.status = #{Problem.statuses[:waiting_publication]}
                                    OR (problems.virtualtest_id > 0
                                        AND problems.virtualtest_id NOT IN #{virtualtests_done_request(user)})
                                    OR (problems.virtualtest_id = 0

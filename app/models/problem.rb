@@ -84,6 +84,7 @@ class Problem < ActiveRecord::Base
   def can_be_seen_by(user, no_new_submission, check_if_published = true)
     return true if user.admin?
     return false if check_if_published && self.waiting_publication?
+    return false if check_if_published && self.correctors_only? && !user.corrector?
     return false if user.rating < 200
     return false if no_new_submission && self.submissions.where(:user => user).where.not(:status => :draft).count == 0
     if self.virtualtest_id == 0 # Not in a virtualtest: prerequisites should be completed
@@ -111,13 +112,19 @@ class Problem < ActiveRecord::Base
     end
   end
   
-  # Publish the problem
-  def set_published
+  # Prepublish the problem (only for correctors)
+  def set_prepublished
     if self.waiting_publication?
-      self.published!
+      self.update(:status => :published, :correctors_only => true)
       section = self.section
       section.update_attribute(:max_score, section.max_score + self.value)
     end
+  end
+  
+  # Publish the problem (for everybody)
+  def set_published
+    set_prepublished if self.waiting_publication?
+    self.update_attribute(:correctors_only, false)
   end
   
   # Archive a problem
@@ -142,16 +149,23 @@ class Problem < ActiveRecord::Base
     end
   end
   
-  # Automatically archive the problems whose archiving date is today (done every day at 8 am (see schedule.rb))
+  # Automatically archive the problems whose archiving date is today (done every day at midnight + 1 min (see schedule.rb))
   def self.auto_archive
     Problem.where(:status => :published, :archiving_date => Date.today).each do |p|
       p.set_archived
     end
   end
   
-  # Automatically publish the problems whose publication date is today (done every day at 8 am (see schedule.rb))
-  def self.auto_publish
+  # Automatically prepublish the problems whose publication date is today (done every day at 8 am (see schedule.rb))
+  def self.auto_prepublish
     Problem.where(:status => :waiting_publication, :publication_date => Date.today).each do |p|
+      p.set_prepublished
+    end
+  end
+  
+  # Automatically publish the problems whose publication date is today (done every day at 8 pm (see schedule.rb))
+  def self.auto_publish
+    Problem.where(:status => [:waiting_publication, :published], :publication_date => Date.today).each do |p|
       p.set_published
     end
   end
