@@ -6,8 +6,18 @@
 
 <table class="table">
 
-<% Problem.where(:status => [:published, :waiting_publication]).where("publication_date IS NOT NULL OR status = ?", Problem.statuses[:waiting_publication]).order(:publication_date).each do |p| %>
+<% Problem.includes(:chapters).where(:status => [:published, :waiting_publication]).where("publication_date IS NOT NULL OR status = ?", Problem.statuses[:waiting_publication]).order(:publication_date).each do |p| %>
 <tr class="<%= p.published? ? 'table-ld-success' : (!p.publication_date.nil? ? 'table-ld-warning' : 'table-ld-danger') %>" style="border-top-width:1px;">
+<% can_be_online = false %>
+<% if p.explanation.size > 1 && p.chapters.count > 0 %>
+  <% can_be_online = true %>
+  <% p.chapters.each do |c| %>
+    <% can_be_online = false if !c.online %>
+  <% end %>
+<% end %>
+<td>
+<%= image_tag v_icon, :class => "svg-black-white" if can_be_online %>
+</td>
 <td>
   <% if !p.publication_date.nil? %>
     <span class="d-none d-md-inline"><%= write_date_only(p.publication_date) %></span>
