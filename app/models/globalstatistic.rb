@@ -34,9 +34,11 @@ class Globalstatistic < ActiveRecord::Base
   # Recompute all statistics from scratch
   def update_all
     self.nb_ranked_users = User.where(:role => :student).where("rating > 0").count
-    self.nb_solvedproblems = Solvedproblem.count
-    self.nb_solvedquestions = Solvedquestion.count
-    self.nb_points = User.where(:role => :student).sum(:rating)
+    self.nb_solvedproblems = Solvedproblem.joins(:user).where("users.role = ?", User.roles[:student]).count
+    self.nb_solvedquestions = Solvedquestion.joins(:user).where("users.role = ?", User.roles[:student]).count
+    # Note: Do not use User.where(:role => :student).sum(:rating) as we still want to count points of archived problems:
+    self.nb_points = Solvedproblem.joins(:user, :problem).where("users.role = ?", User.roles[:student]).sum("problems.level") * 15 +
+                     Solvedquestion.joins(:user, :question).where("users.role = ?", User.roles[:student]).sum("questions.level") * 3
     self.save
   end
   
