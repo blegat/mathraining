@@ -8,10 +8,6 @@ class StaticPagesController < ApplicationController
     @actualities = Actuality.order("created_at DESC").paginate(:page => params[:page], :per_page => 5)
   end
   
-  # About page
-  def about
-  end
-  
   # Contact page
   def contact
   end

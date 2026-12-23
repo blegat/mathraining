@@ -325,7 +325,6 @@ Rails.application.routes.draw do
   
   # Static pages
   root to: 'static_pages#home'
-  get '/about', to: 'static_pages#about'
   get '/contact', to: 'static_pages#contact'
   get '/stats', to: 'static_pages#stats'
 

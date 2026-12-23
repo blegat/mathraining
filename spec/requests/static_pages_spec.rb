@@ -17,11 +17,6 @@ describe "Static pages", static: true do
     it { should have_selector("h1", text: "Actualités") }
   end
 
-  describe "About page" do
-    before { visit about_path }
-    it { should have_selector("h1", text: "À propos") }
-  end
-
   describe "Contact page" do
     before { visit contact_path }
     it { should have_selector("h1", text: "Contact") }
@@ -60,7 +55,7 @@ describe "Static pages", static: true do
       it { should have_content("Temps total de chargement") }
 	    
       describe "and stopping benchmark" do
-        before { visit about_path(:stop_benchmark => 1) }
+        before { visit faqs_path(:stop_benchmark => 1) }
         it { should have_no_content("Temps total de chargement") }
 	      
         describe "and visiting another page" do
