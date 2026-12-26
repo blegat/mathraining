@@ -19,6 +19,9 @@
 <% if !defined?(highlight_this_sub) %>
   <% highlight_this_sub = false %>
 <% end %>
+<% if !defined?(underline_this_sub) %>
+  <% underline_this_sub = false %>
+<% end %>
 <% if !defined?(show_content_length) %>
   <% show_content_length = false %>
 <% end %>
@@ -78,7 +81,7 @@
   </td>
 <% end %>
 <% if show_section_and_level %>
-  <td class="sub-type"><%= "#{s.section_short_abbreviation} #{s.problem_level}" if !hidden_sub %></td>
+  <td class="sub-type <%= 'text-decoration-underline' if underline_this_sub %>"><%= "#{s.section_short_abbreviation} #{s.problem_level}" if !hidden_sub %></td>
 <% end %>
 <% if show_content_length %>
   <td class="sub-length d-none d-lg-table-cell"><%= s.content_length if !hidden_sub %></td>

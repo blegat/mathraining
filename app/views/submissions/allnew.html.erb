@@ -276,6 +276,9 @@ Votre navigateur ne supporte pas les canvas.
     <% end %>
   <% end %>
   
+  <% highlighted_problem = Problem.where(:status => :published).where.not(:publication_date => nil).order(:publication_date).last %>
+  <% highlighted_problem_id = highlighted_problem.nil? ? 0 : highlighted_problem.id %>
+  
   <% limit = Submission.limit_waiting_submissions %>
   <% cur = 0 %>
   <% split_done = false %>
@@ -296,7 +299,7 @@ Votre navigateur ne supporte pas les canvas.
     <% end %>
     <% hidden_sub = (!current_user.admin? && problem_solved[n.problem_id] != true) %>
     <% cur = cur + 1 unless hidden_sub %>
-    <%= render 'submissions/line', s: n, hide_last_activity: true, show_section_and_level: true, hidden_sub: hidden_sub, show_num_waiting_days_from: "created_at", show_correctors: true, show_content_length: true %>
+    <%= render 'submissions/line', s: n, hide_last_activity: true, show_section_and_level: true, hidden_sub: hidden_sub, show_num_waiting_days_from: "created_at", show_correctors: true, show_content_length: true, underline_this_sub: highlighted_problem_id == n.problem_id %>
   <% end %>
   </table>
 
