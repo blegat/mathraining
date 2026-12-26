@@ -20,7 +20,7 @@
 </td>
 <td>
   <% if !p.publication_date.nil? %>
-    <span class="d-none d-md-inline"><%= write_date_only(p.publication_date) %></span>
+    <span class="d-none d-md-inline"><%= write_date_only_with_day(p.publication_date) %></span>
     <span class="d-md-none"><%= write_date_only_small(p.publication_date) %></span>
   <% end %>
 </td>
