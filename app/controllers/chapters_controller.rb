@@ -60,7 +60,7 @@ class ChaptersController < ApplicationController
     else
       position = last_chapter.position + 1
     end
-    @chapter = Chapter.new(params.require(:chapter).permit(:name, :description, :level, :author))
+    @chapter = Chapter.new(params.require(:chapter).permit(:name, :description, :level, :author, :publication_date))
     @chapter.section = @section
     @chapter.position = position
     if @chapter.save
@@ -74,7 +74,7 @@ class ChaptersController < ApplicationController
   # Update a chapter (send the form)
   def update
     old_level = @chapter.level
-    if @chapter.update(params.require(:chapter).permit(:name, :description, :level, :author))
+    if @chapter.update(params.require(:chapter).permit(:name, :description, :level, :author, :publication_date))
       if old_level != @chapter.level
         last_chapter = @section.chapters.where(:level => params[:chapter][:level]).order(:position).last
         position = (last_chapter.nil? ? 1 : last_chapter.position + 1)
@@ -106,17 +106,7 @@ class ChaptersController < ApplicationController
 
   # Put the chapter online
   def put_online
-    @chapter.update(:online           => true,
-                    :publication_date => Date.today)
-    @section = @chapter.section
-    @chapter.questions.each do |q|
-      @section.max_score = @section.max_score + q.value
-      q.update_attribute(:online, true)
-    end
-    @chapter.theories.each do |t|
-      t.update_attribute(:online, true)
-    end
-    @section.save
+    @chapter.set_published
     redirect_to @chapter
   end
   

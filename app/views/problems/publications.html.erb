@@ -6,7 +6,19 @@
 
 <table class="table">
 
-<% Problem.includes(:chapters).where(:status => [:published, :waiting_publication]).where("publication_date IS NOT NULL OR status = ?", Problem.statuses[:waiting_publication]).order(:publication_date).each do |p| %>
+<% problems = Problem.includes(:chapters).where(:status => [:published, :waiting_publication]).where("publication_date IS NOT NULL OR status = ?", Problem.statuses[:waiting_publication]).order(:publication_date).to_a %>
+<% chapters = Chapter.where("publication_date >= ?", Date.new(2026, 12, 1)).order(:publication_date).to_a %>
+
+<% num_p = problems.size %>
+<% num_c = chapters.size %>
+<% cur_p = 0 %>
+<% cur_c = 0 %>
+
+<% (0..num_p+num_c-1).each do |i| %>
+
+<% if cur_c == num_c || (!problems[cur_p].publication_date.nil? && chapters[cur_c].publication_date > problems[cur_p].publication_date) %>
+
+<% p = problems[cur_p] %> 
 <tr class="<%= p.published? ? 'table-ld-success' : (!p.publication_date.nil? ? 'table-ld-warning' : 'table-ld-danger') %>" style="border-top-width:1px;">
 <% can_be_online = false %>
 <% if p.explanation.size > 1 && p.chapters.count > 0 %>
@@ -19,10 +31,10 @@
 <%= image_tag v_icon, :class => "svg-black-white" if can_be_online %>
 </td>
 <td>
-  <% if !p.publication_date.nil? %>
-    <span class="d-none d-md-inline"><%= write_date_only_with_day(p.publication_date) %></span>
-    <span class="d-md-none"><%= write_date_only_small(p.publication_date) %></span>
-  <% end %>
+<% if !p.publication_date.nil? %>
+  <span class="d-none d-md-inline"><%= write_date_only_with_day(p.publication_date) %></span>
+  <span class="d-md-none"><%= write_date_only_small(p.publication_date) %></span>
+<% end %>
 </td>
 <td>
   <span class="d-none d-md-table-cell"><%= link_to "Problème ##{ p.full_number }", p %></span>
@@ -32,6 +44,33 @@
 <td>Niv. <%= p.level %></td>
 <td><%= p.nb_solves %> sol<span class="d-none d-md-inline">ution<%= "s" if p.nb_solves > 1 %></span><span class="d-md-none">.</span></td>
 </tr>
+
+<% cur_p += 1 %>
+
+<% else %>
+
+<% c = chapters[cur_c] %> 
+<tr class="<%= c.online? ? 'table-ld-success' : 'table-ld-warning' %>" style="border-top-width:1px;">
+<td>
+<%= image_tag dash_icon, :class => "svg-black-white" %>
+</td>
+<td>
+  <span class="d-none d-md-inline"><%= write_date_only_with_day(c.publication_date) %></span>
+  <span class="d-md-none"><%= write_date_only_small(c.publication_date) %></span>
+</td>
+<td>
+  <span class="d-none d-md-table-cell"><%= link_to c.name, c %></span>
+  <span class="d-md-none"><%= link_to "#{ c.name[0..3] }", c %></span>
+</td>
+<td><%= c.section.short_abbreviation %></td>
+<td><% if c.level == 1 %>Essentiel<% elsif c.level == 2 %>Classique<% elsif c.level == 3 %>Pointu<% end %></td>
+<td><%= c.nb_completions %> compl<span class="d-none d-md-inline">étion<%= "s" if c.nb_completions > 1 %></span><span class="d-md-none">.</span></td>
+</tr>
+
+<% cur_c += 1 %>
+
+<% end %>
+
 <% end %>
 
 </table>

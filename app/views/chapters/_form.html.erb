@@ -26,3 +26,11 @@
   <%= f.label :author, :class => "form-label" %>
   <%= f.text_field :author, :class => "form-control", :style => "width:100%; max-width:400px;" %>
 </div>
+
+<% if current_user.root? && !@chapter.online %>
+  <!-- Date de publication automatique -->
+  <div class="mb-2">
+    <%= f.label :publication_date, :class => "form-label" %>
+    <%= f.date_field :publication_date, :class => "form-control", :style => "max-width:150px;" %>
+  </div>
+<% end %>

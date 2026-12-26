@@ -38,7 +38,7 @@ fr:
         level: "Niveau"
         position: "Position"
         author: "Auteur(s)"
-        publication_time: "Date de publication"
+        publication_date: "Date de publication"
       color:
         pt: "Points"
         name: "Nom"

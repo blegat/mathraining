@@ -92,6 +92,27 @@ class Chapter < ActiveRecord::Base
       c.update_stats
     end
   end
+  
+  # Publish the chapter
+  def set_published
+    self.update(:online => true, :publication_date => Date.today)
+    section = self.section
+    self.questions.each do |q|
+      section.max_score += q.value
+      q.update_attribute(:online, true)
+    end
+    self.theories.each do |t|
+      t.update_attribute(:online, true)
+    end
+    section.save
+  end
+  
+  # Automatically publish the chapters whose publication date is today (done every day at 8 pm (see schedule.rb))
+  def self.auto_publish
+    Chapter.where(:online => false, :publication_date => Date.today).each do |c|
+      c.set_published
+    end
+  end
 
   private
 

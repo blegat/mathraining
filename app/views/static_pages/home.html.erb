@@ -1,4 +1,4 @@
-<!-- Message juste avant ou après la publication d'un nouveau problème -->
+<!-- Message juste avant ou après la publication d'un nouveau problème (ou chapitre) -->
 
 <% if has_enough_points(current_user) %>
   <% p = Problem.joins(:section).where("publication_date >= ?", Date.today - 1.day).where("publication_date <= ?", Date.today + 1.day).order(:publication_date).first %>
@@ -16,6 +16,13 @@
       <% end %>
     <% end %>
     </div>
+  <% else %>
+    <% c = Chapter.joins(:section).where("publication_date >= ?", Date.today - 1.day).where("publication_date <= ?", Date.today + 1.day).order(:publication_date).first %>
+    <% if !c.nil? %>
+      <div class="alert alert-info py-2 mt-1 mb-2">
+      Un <%= c.online? ? link_to("nouveau chapitre", c) : "nouveau chapitre" %> de <b><%= c.section.name.downcase %></b> <%= c.online? ? "a été" : "sera" %> publié le <b><%= write_date_only(c.publication_date) %> à 20h</b>.
+      </div>
+    <% end %>
   <% end %>
 <% end %>
 

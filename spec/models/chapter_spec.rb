@@ -109,4 +109,38 @@ describe Chapter, chapter: true do
       end
     end
   end
+  
+  # auto_publish
+  describe "auto_publish" do
+    let!(:today) { Date.today }
+    let!(:section) { FactoryBot.create(:section) }
+    let!(:chapter_published) { FactoryBot.create(:chapter, section: section, online: true, publication_date: today) }
+    let!(:chapter_to_publish) { FactoryBot.create(:chapter, section: section, online: false, publication_date: today) }
+    let!(:chapter_to_publish_tomorrow) { FactoryBot.create(:chapter, section: section, online: false, publication_date: today + 1.day) }
+    let!(:exercise1) { FactoryBot.create(:exercise, chapter: chapter_published, online: false, level: 1) }
+    let!(:exercise2) { FactoryBot.create(:exercise, chapter: chapter_to_publish, online: false, level: 2) }
+    let!(:exercise3) { FactoryBot.create(:exercise, chapter: chapter_to_publish_tomorrow, online: false, level: 3) }
+    let!(:old_max_score) { section.max_score }
+    
+    before do
+      Chapter.auto_publish
+      chapter_published.reload
+      chapter_to_publish.reload
+      chapter_to_publish_tomorrow.reload
+      exercise1.reload
+      exercise2.reload
+      exercise3.reload
+      section.reload
+    end
+    
+    specify do
+      expect(chapter_published.online?).to eq(true)
+      expect(chapter_to_publish.online?).to eq(true)
+      expect(chapter_to_publish_tomorrow.online?).to eq(false)
+      expect(exercise1.online?).to eq(false)
+      expect(exercise2.online?).to eq(true)
+      expect(exercise3.online?).to eq(false)
+      expect(section.max_score).to eq(old_max_score + exercise2.value)
+    end
+  end
 end

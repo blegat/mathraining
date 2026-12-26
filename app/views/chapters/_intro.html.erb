@@ -38,6 +38,7 @@
     écrit par <b><%= @chapter.author %></b><%= "." if !publication_ok %><%= " et " if publication_ok %>
   <% end %>
   <% if publication_ok %>
+    <%= "sera" if !@chapter.online %>
     mis en ligne le <b><%= write_date_only(@chapter.publication_date) %></b>.
   <% end %>
   </p>

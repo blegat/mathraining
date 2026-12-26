@@ -69,3 +69,7 @@ end
 every :day, :at => '8pm' do
   runner "Problem.auto_publish" # Automatically publish problems that need to be published today
 end
+
+every :day, :at => '8pm' do
+  runner "Chapter.auto_publish" # Automatically publish chapters that need to be published today
+end
