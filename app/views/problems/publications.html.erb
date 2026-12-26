@@ -24,7 +24,7 @@
 <% if p.explanation.size > 1 && p.chapters.count > 0 %>
   <% can_be_online = true %>
   <% p.chapters.each do |c| %>
-    <% can_be_online = false if !c.online %>
+    <% can_be_online = false if !(c.online || (!c.publication_date.nil? && (p.publication_date.nil? || c.publication_date < p.publication_date)))  %>
   <% end %>
 <% end %>
 <td>
@@ -37,11 +37,11 @@
 <% end %>
 </td>
 <td>
-  <span class="d-none d-md-table-cell"><%= link_to "Problème ##{ p.full_number }", p %></span>
+  <span class="d-none d-md-inline"><%= link_to "Problème ##{ p.full_number }", p %></span>
   <span class="d-md-none"><%= link_to "##{ p.full_number }", p %></span>
 </td>
-<td><%= p.section.short_abbreviation %></td>
-<td>Niv. <%= p.level %></td>
+<td><%= p.section.short_abbreviation %> <span class="d-md-none"><%= p.level %></span></td>
+<td class="d-none d-md-table-cell">Niv. <%= p.level %></td>
 <td><%= p.nb_solves %> sol<span class="d-none d-md-inline">ution<%= "s" if p.nb_solves > 1 %></span><span class="d-md-none">.</span></td>
 </tr>
 
@@ -59,12 +59,12 @@
   <span class="d-md-none"><%= write_date_only_small(c.publication_date) %></span>
 </td>
 <td>
-  <span class="d-none d-md-table-cell"><%= link_to c.name, c %></span>
+  <span class="d-none d-md-inline"><%= link_to c.name, c %></span>
   <span class="d-md-none"><%= link_to "#{ c.name[0..3] }", c %></span>
 </td>
 <td><%= c.section.short_abbreviation %></td>
-<td><% if c.level == 1 %>Essentiel<% elsif c.level == 2 %>Classique<% elsif c.level == 3 %>Pointu<% end %></td>
-<td><%= c.nb_completions %> compl<span class="d-none d-md-inline">étion<%= "s" if c.nb_completions > 1 %></span><span class="d-md-none">.</span></td>
+<td class="d-none d-md-table-cell"><% if c.level == 1 %>Essentiel<% elsif c.level == 2 %>Classique<% elsif c.level == 3 %>Pointu<% end %></td>
+<td><%= c.nb_completions %> com<span class="d-none d-md-inline">plétion<%= "s" if c.nb_completions > 1 %></span><span class="d-md-none">.</span></td>
 </tr>
 
 <% cur_c += 1 %>
