@@ -21,7 +21,6 @@
 #
 #  index_contests_on_number  (number) UNIQUE
 #
-include ApplicationHelper
 include ContestsHelper
 
 class Contest < ActiveRecord::Base

@@ -17,8 +17,6 @@
 #  index_contestscores_on_user_id                 (user_id)
 #  index_contestscores_on_user_id_and_contest_id  (user_id,contest_id) UNIQUE
 #
-include ApplicationHelper
-
 class Contestscore < ActiveRecord::Base
 
   enum :medal, {:undefined_medal    => -1, # contest not yet finished or without medals

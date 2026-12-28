@@ -15,8 +15,6 @@
 #  index_puzzleattempts_on_user_id                (user_id)
 #  index_puzzleattempts_on_user_id_and_puzzle_id  (user_id,puzzle_id) UNIQUE
 #
-include ApplicationHelper
-
 class Puzzleattempt < ActiveRecord::Base
 
   # BELONGS_TO, HAS_MANY

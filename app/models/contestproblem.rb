@@ -18,8 +18,6 @@
 #
 #  index_contestproblems_on_contest_id  (contest_id)
 #
-include ApplicationHelper
-
 class Contestproblem < ActiveRecord::Base
 
   enum :status, {:in_construction => 0, # in construction (contest is not online)

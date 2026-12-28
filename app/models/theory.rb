@@ -1,3 +1,5 @@
+#encoding: utf-8
+
 # == Schema Information
 #
 # Table name: theories
@@ -13,8 +15,6 @@
 #
 #  index_theories_on_chapter_id  (chapter_id)
 #
-include ApplicationHelper
-
 class Theory < ActiveRecord::Base
 
   # BELONGS_TO, HAS_MANY

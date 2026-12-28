@@ -12,8 +12,6 @@
 #
 #  index_contestcorrections_on_contestsolution_id  (contestsolution_id) UNIQUE
 #
-include ApplicationHelper
-
 class Contestcorrection < ActiveRecord::Base
 
   # BELONGS_TO, HAS_MANY

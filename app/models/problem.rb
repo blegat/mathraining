@@ -149,9 +149,11 @@ class Problem < ActiveRecord::Base
     end
   end
   
-  # Automatically archive the problems whose archiving date is today (done every day at midnight + 1 min (see schedule.rb))
+  # Automatically archive the problems whose archiving date is today (done every day at midnight (see schedule.rb))
   def self.auto_archive
-    Problem.where(:status => :published, :archiving_date => Date.today).each do |p|
+    today = get_today_around_midnight
+    return if today.nil?
+    Problem.where(:status => :published, :archiving_date => today).each do |p|
       p.set_archived
     end
   end

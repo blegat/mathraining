@@ -12,8 +12,6 @@
 #
 #  index_extracts_on_externalsolution_id  (externalsolution_id)
 #
-include ApplicationHelper
-
 class Extract < ActiveRecord::Base
 
   # BELONGS_TO, HAS_MANY

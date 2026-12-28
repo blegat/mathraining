@@ -247,7 +247,8 @@ describe Problem, problem: true do
   
   # auto_archive
   describe "auto_archive" do
-    let!(:today) { Date.today }
+    let!(:time_now) { Time.zone.local(2026, 12, 31, 23, 58, 34) } # We set current date to 31/12/2026 at 23:58:34 (a little bit too early)
+    let!(:today) { time_now.to_date + 1.day } # But it should trigger the auto-archiving of problems of 01/01/2027
     let!(:section) { FactoryBot.create(:section) }
     let!(:other_section) { FactoryBot.create(:section) }
     let!(:problem_to_archive) { FactoryBot.create(:problem, section: section, status: :published, archiving_date: today) }
@@ -262,6 +263,7 @@ describe Problem, problem: true do
     let!(:other_pps_section) { other_user.pointspersections.where(section: section).first }
     
     before do
+      travel_to time_now
       pps_section.update_attribute(:points, old_rating)
       pps_other_section.update_attribute(:points, old_rating)
       other_pps_section.update_attribute(:points, old_rating)

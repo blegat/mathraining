@@ -12,8 +12,6 @@
 #
 #  index_externalsolutions_on_problem_id  (problem_id)
 #
-include ApplicationHelper
-
 class Externalsolution < ActiveRecord::Base
 
   # BELONGS_TO, HAS_MANY

@@ -245,6 +245,18 @@ module ApplicationHelper
     return "[url=https://www.timeanddate.com/worldclock/fixedtime.html?msg=Mathraining+-+Concours+%23#{contest.number}+-+Probl%C3%A8me+%23#{contestproblem.number}&iso=#{date.year}#{'0' if date.month < 10}#{date.month}#{'0' if date.day < 10}#{date.day}T#{'0' if date.hour < 10}#{date.hour}#{'0' if date.min < 10}#{date.min}&p1=48]#{ jour[date.wday] } #{ date.day } #{ mois[date.month-1]} #{date.year} à #{date.hour}h#{"0" if date.min < 10}#{date.min}[/url]"
   end
   
+  # To get today's date from scripts that run exactly at midnight
+  def get_today_around_midnight
+    timenow = DateTime.now.in_time_zone
+    if timenow.hour == 0 # In case of ~00:00
+      return timenow.to_date
+    elsif timenow.hour == 23 # In case of ~23:59
+      return timenow.to_date + 1.day
+    else # Strange: do not compute visitors
+      return nil
+    end
+  end
+  
   # Get plural of 'Grand maître', 'Expert', ...
   def pluriel(level)
     newlevel = ""
