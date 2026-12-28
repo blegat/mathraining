@@ -2,7 +2,7 @@
 class UsersController < ApplicationController
   skip_before_action :user_has_some_actions_to_take, only: [:improve_password, :accept_legal, :accept_code_of_conduct]
   
-  before_action :signed_in_user, only: [:edit, :edit_password, :notifs, :groups, :followed, :unset_follow_message, :search]
+  before_action :signed_in_user, only: [:index, :show, :edit, :edit_password, :notifs, :groups, :followed, :unset_follow_message, :search]
   before_action :signed_in_user_danger, only: [:destroy, :destroydata, :update, :update_password, :own_password_forgotten, :set_administrator, :take_skin, :leave_skin, :set_wepion, :unset_wepion, :set_corrector, :unset_corrector, :change_group, :accept_legal, :accept_code_of_conduct, :follow, :unfollow, :set_follow_message, :validate_names, :validate_name, :change_name, :set_can_change_name, :unset_can_change_name, :set_whitelisted, :unset_whitelisted, :improve_password]
   before_action :root_user, only: [:destroy, :destroydata, :take_skin, :set_administrator, :set_corrector, :unset_corrector, :set_wepion, :unset_wepion, :change_group, :validate_names, :validate_name, :change_name, :set_can_change_name, :unset_can_change_name, :set_whitelisted, :unset_whitelisted]
   before_action :signed_out_user, only: [:new, :create, :forgot_password, :password_forgotten]
@@ -10,8 +10,6 @@ class UsersController < ApplicationController
   before_action :user_not_in_skin, only: [:update_password, :own_password_forgotten]
   
   before_action :get_user, only: [:edit, :update, :show, :destroy, :activate, :destroydata, :change_password, :take_skin, :set_administrator, :set_wepion, :unset_wepion, :set_corrector, :unset_corrector, :change_group, :recup_password, :follow, :unfollow, :validate_name, :change_name, :set_can_change_name, :unset_can_change_name, :set_whitelisted, :unset_whitelisted]
-  
-  before_action :avoid_strange_scraping, only: [:index]
   
   before_action :current_user_is_target_user_or_root, only: [:edit, :update]
   before_action :target_user_is_not_root, only: [:destroy, :destroydata]
@@ -603,13 +601,6 @@ class UsersController < ApplicationController
   # Check that the target user is not a root
   def target_user_is_not_root
     if @user.root?
-      render 'errors/access_refused'
-    end
-  end
-  
-  # Some scrapers require 'index' every second with random parameters 'page', 'from' and 'rank' (???)
-  def avoid_strange_scraping
-    if params.has_key?(:from) || params.has_key?(:rank)
       render 'errors/access_refused'
     end
   end

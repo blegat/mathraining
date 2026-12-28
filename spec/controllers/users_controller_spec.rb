@@ -10,10 +10,8 @@ describe UsersController, type: :controller, user: true do
   let(:root) { FactoryBot.create(:root) }
   
   context "if the user is not signed in" do      
-    it { expect(response).to have_controller_index_behavior(:ok) }
-    it { expect(response).to have_controller_index_behavior(:access_refused, {:page => 3, :from => 32}) } # Strange scraping
-    it { expect(response).to have_controller_show_behavior(user1, :ok) }
-    it { expect(response).to have_controller_show_behavior(user_deleted, :access_refused) }
+    it { expect(response).to have_controller_index_behavior(:must_be_connected) }
+    it { expect(response).to have_controller_show_behavior(user1, :must_be_connected) }
     it { expect(response).to have_controller_new_behavior(:ok) }
     it { expect(response).to have_controller_edit_behavior(user1, :must_be_connected) }
     it { expect(response).to have_controller_create_behavior('user', :ok, {:consent1 => true, :consent2 => true}) }
@@ -55,6 +53,9 @@ describe UsersController, type: :controller, user: true do
   context "if the user is a simple user" do
     before { sign_in_controller(user1) }
 
+    it { expect(response).to have_controller_index_behavior(:ok) }
+    it { expect(response).to have_controller_show_behavior(user1, :ok) }
+    it { expect(response).to have_controller_show_behavior(user_deleted, :access_refused) }
     it { expect(response).to have_controller_new_behavior(:danger) } # Should be signed out
     it { expect(response).to have_controller_edit_behavior(user1, :ok) }
     it { expect(response).to have_controller_edit_behavior(user2, :access_refused) }

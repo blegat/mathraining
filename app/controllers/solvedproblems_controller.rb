@@ -1,5 +1,6 @@
 #encoding: utf-8
 class SolvedproblemsController < ApplicationController
+  before_action :signed_in_user, only: [:index]
 
   # Show all (recently) solved problems
   def index

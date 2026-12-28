@@ -11,6 +11,11 @@ describe "Static pages", static: true do
     before { visit (users_path + "wrongpath") }
     it { should have_content(error_access_refused) }
   end
+  
+  describe "Not found (because of wrong format)" do
+    before { visit "test.svg" }
+    it { should have_http_status(:not_found) }
+  end
 
   describe "Home page" do
     before { visit root_path }

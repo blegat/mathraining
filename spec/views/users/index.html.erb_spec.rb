@@ -117,7 +117,9 @@ describe "users/index.html.erb", user: true do
     end
   end
   
-  describe "visitor" do
+  describe "user" do
+    before { sign_in user8 }
+  
     describe "all titles and all countries (page 1)" do
       before { visit users_path }
       it do

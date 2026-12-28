@@ -230,44 +230,6 @@ describe "User pages", user: true do
         end
       end
     end
-    
-    describe "visits scores page" do
-      before { visit users_path }
-      it do
-        should have_selector("h1", text: "Scores")
-        should have_link(ranked_user.name, href: user_path(ranked_user))
-        should have_no_link(zero_user.name, href: user_path(zero_user))
-        should have_no_link(admin.name, href: user_path(admin))
-        should have_no_link(root.name, href: user_path(root))
-      end
-    end
-    
-    describe "visits country scores page" do
-      before { visit users_path(:country => country) }
-      it do
-        should have_link(ranked_user.name, href: user_path(ranked_user)) # In country
-        should have_no_link(other_ranked_user.name, href: user_path(other_ranked_user)) # In other_country
-        should have_link(other_ranked_user2.name, href: user_path(other_ranked_user2)) # In country
-      end
-    end
-    
-    describe "visits title scores page" do
-      before { visit users_path(:title => color) }
-      it do
-        should have_no_link(ranked_user.name, href: user_path(ranked_user)) # Has 157 points
-        should have_link(other_ranked_user.name, href: user_path(other_ranked_user)) # Has 210 points
-        should have_link(other_ranked_user2.name, href: user_path(other_ranked_user2)) # Has 225 points
-      end
-    end
-    
-    describe "visits country and title scores page" do
-      before { visit users_path(:title => color, :country => country) }
-      it do
-        should have_no_link(ranked_user.name, href: user_path(ranked_user)) # Has 157 points and in country
-        should have_no_link(other_ranked_user.name, href: user_path(other_ranked_user)) # Has 210 points but not in country
-        should have_link(other_ranked_user2.name, href: user_path(other_ranked_user2)) # Has 225 points and in country
-      end
-    end
   end
 
   describe "user" do
@@ -402,6 +364,44 @@ describe "User pages", user: true do
       specify do
         expect(page).to have_success_message("Vous allez recevoir un e-mail")
         expect(zero_user.recup_password_date_limit).to be_within(5.seconds).of(DateTime.now)
+      end
+    end
+    
+    describe "visits scores page" do
+      before { visit users_path }
+      it do
+        should have_selector("h1", text: "Scores")
+        should have_link(ranked_user.name, href: user_path(ranked_user))
+        should have_no_link(zero_user.name, href: user_path(zero_user))
+        should have_no_link(admin.name, href: user_path(admin))
+        should have_no_link(root.name, href: user_path(root))
+      end
+    end
+    
+    describe "visits country scores page" do
+      before { visit users_path(:country => country) }
+      it do
+        should have_link(ranked_user.name, href: user_path(ranked_user)) # In country
+        should have_no_link(other_ranked_user.name, href: user_path(other_ranked_user)) # In other_country
+        should have_link(other_ranked_user2.name, href: user_path(other_ranked_user2)) # In country
+      end
+    end
+    
+    describe "visits title scores page" do
+      before { visit users_path(:title => color) }
+      it do
+        should have_no_link(ranked_user.name, href: user_path(ranked_user)) # Has 157 points
+        should have_link(other_ranked_user.name, href: user_path(other_ranked_user)) # Has 210 points
+        should have_link(other_ranked_user2.name, href: user_path(other_ranked_user2)) # Has 225 points
+      end
+    end
+    
+    describe "visits country and title scores page" do
+      before { visit users_path(:title => color, :country => country) }
+      it do
+        should have_no_link(ranked_user.name, href: user_path(ranked_user)) # Has 157 points and in country
+        should have_no_link(other_ranked_user.name, href: user_path(other_ranked_user)) # Has 210 points but not in country
+        should have_link(other_ranked_user2.name, href: user_path(other_ranked_user2)) # Has 225 points and in country
       end
     end
     

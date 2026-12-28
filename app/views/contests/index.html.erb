@@ -78,15 +78,17 @@ Les problèmes des concours sont accessibles par tous, mais il est nécessaire d
         <% end %>
       </div>
 
-      <div class="g-col-12 g-col-md-24 module bottom-part">
-        Organisé par 
-        <% i = 0 %>
-        <% total = c.organizers.count %>
-        <% c.organizers.order(:last_name, :first_name).each do |o| %>
-          <% i = i+1 %>
-          <%= o.linked_name %><% if i == total - 1 %> et<% elsif i < total - 1 %>, <% else %>.<% end %>
-        <% end %>
-      </div>
+      <% if signed_in? %>
+        <div class="g-col-12 g-col-md-24 module bottom-part">
+          Organisé par 
+          <% i = 0 %>
+          <% total = c.organizers.count %>
+          <% c.organizers.order(:last_name, :first_name).each do |o| %>
+            <% i = i+1 %>
+            <%= o.linked_name %><% if i == total - 1 %> et<% elsif i < total - 1 %>, <% else %>.<% end %>
+          <% end %>
+        </div>
+      <% end %>
     
     </td></tr></table>
   <% end %>

@@ -38,30 +38,6 @@ describe "solvedproblems/index.html.erb", solvedproblem: true do
     user_200_with_prerequisite.chapters << chapter
   end
   
-  describe "visitor" do
-    before { visit solvedproblems_path } # Might fail if test is launched exactly at 00h00:00 and date changes between definition of date_today and visit of solvedproblems_path!
-    it do
-      should have_selector("h1", text: "Résolutions récentes")
-      
-      should have_link(user1.name, href: user_path(user1))
-      should have_content("Niv. #{problem1.level}")
-      should have_content(problem1.section.short_abbreviation)
-      should have_no_link("Problème ##{problem1.number}") # No access to this problem
-      should have_content("Problème ##{problem1.number}")
-      should have_no_link(admin.name, href: user_path(admin)) # Not visible to visitors
-      
-      should have_link(user2.name, href: user_path(user2))
-      should have_content("Niv. #{problem2_with_prerequisite.level}")
-      should have_content(problem2_with_prerequisite.section.short_abbreviation)
-      should have_no_link("Problème ##{problem2_with_prerequisite.number}") # No access to this problem
-      should have_content("Problème ##{problem2_with_prerequisite.number}")
-      should have_no_link(admin2.name, href: user_path(admin2)) # Not visible to visitors
-      
-      should have_no_link(user3.name) # Incorrect date
-      should have_no_content("Problème ##{problem3.number}")
-    end
-  end
-  
   describe "user with rating 199" do
     before do
       sign_in user_199_with_prerequisite
@@ -108,7 +84,7 @@ describe "solvedproblems/index.html.erb", solvedproblem: true do
   describe "user with rating 200 and completed prerequisite" do
     before do
       sign_in user_200_with_prerequisite
-      visit solvedproblems_path(:date => date_today.to_s)
+      visit solvedproblems_path # Might fail if test is launched exactly at 00h00:00 and date changes between definition of date_today and visit of solvedproblems_path!
     end
     it do
       should have_selector("h1", text: "Résolutions récentes")

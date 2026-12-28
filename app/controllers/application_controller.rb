@@ -24,6 +24,11 @@ class ApplicationController < ActionController::Base
   before_action :user_has_some_actions_to_take
   before_action :check_takentests
   
+  # To avoid all errors in log file related to unknown formats
+  rescue_from ActionController::UnknownFormat do
+    head :not_found
+  end
+  
   # Called from CustomCSRFStrategy when an invalid token is detected
   def set_invalid_csrf_token
     @invalid_csrf_token = true

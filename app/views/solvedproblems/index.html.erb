@@ -34,15 +34,13 @@
       <span class="d-none d-lg-inline">Problème </span>#<%= full_number %>
     <% end %>
     </td>
-    <% if signed_in? %>
-      <td class="d-none d-md-table-cell">
-        <% s.submission.followings.each do |f| %>
-          <% if f.first_corrector? %>
-            <%= f.user.linked_name %>
-          <% end %>
-       <% end %>
-      </td>
-    <% end %>
+    <td class="d-none d-md-table-cell">
+      <% s.submission.followings.each do |f| %>
+        <% if f.first_corrector? %>
+          <%= f.user.linked_name %>
+        <% end %>
+     <% end %>
+    </td>
     </tr>
   <% end %>
   </table>

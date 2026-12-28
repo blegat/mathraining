@@ -158,8 +158,10 @@
           Statistiques
         </a>
         <ul class="dropdown-menu">
-          <li><%= link_to "Scores", users_path, :class => "dropdown-item" %></li>
-          <li><%= link_to "Résolutions récentes", solvedproblems_path, :class => "dropdown-item" %></li>
+          <% if signed_in? %>
+            <li><%= link_to "Scores", users_path, :class => "dropdown-item" %></li>
+            <li><%= link_to "Résolutions récentes", solvedproblems_path, :class => "dropdown-item" %></li>
+          <% end %>
           <li><%= link_to "Corrections", correctors_users_path, :class => "dropdown-item" %></li>
           <li><%= link_to "Difficulté des chapitres", stats_chapters_path, :class => "dropdown-item" %></li>
           <li><%= link_to "Statistiques diverses", stats_path, :class => "dropdown-item" %></li>
