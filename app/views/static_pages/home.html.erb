@@ -114,18 +114,20 @@
   </div>
 </div>
 
-<% recent_corrections = Following.includes(:user).where(:kind => :first_corrector).where("created_at > ?", Date.today.in_time_zone).group(:user_id).select("count(followings.id) AS num_corrections, user_id").order("num_corrections DESC").to_a %>
-<% num_users_to_display = recent_corrections.size %>
-<% if num_users_to_display > 0 %>
-  <div class="bg-as-table-ld-primary p-2 text-center mb-2">
-    Merci <%= plurialize("au", num_users_to_display) %> <%= plurialize("correcteur", num_users_to_display) %> du jour :
-    <% first = true %>
-    <% recent_corrections.each do |f| %>
-      <%= " - " unless first %>
-      <% first = false %>
-      <%= f.user.linked_name %><% if signed_in? %>&nbsp;(<%= f.num_corrections %>)<% end %>
-    <% end %>
-  </div>
+<% if signed_in? %>
+  <% recent_corrections = Following.includes(:user).where(:kind => :first_corrector).where("created_at > ?", Date.today.in_time_zone).group(:user_id).select("count(followings.id) AS num_corrections, user_id").order("num_corrections DESC").to_a %>
+  <% num_users_to_display = recent_corrections.size %>
+  <% if num_users_to_display > 0 %>
+    <div class="bg-as-table-ld-primary p-2 text-center mb-2">
+      Merci <%= plurialize("au", num_users_to_display) %> <%= plurialize("correcteur", num_users_to_display) %> du jour :
+      <% first = true %>
+      <% recent_corrections.each do |f| %>
+        <%= " - " unless first %>
+        <% first = false %>
+        <%= f.user.linked_name %>&nbsp;(<%= f.num_corrections %>)
+      <% end %>
+    </div>
+  <% end %>
 <% end %>
 
 <!-- Afficher les actualités -->
