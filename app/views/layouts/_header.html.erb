@@ -91,8 +91,6 @@
 
 
       <ul class="navbar-nav ms-auto navbar-nav-scroll pe-3 pe-lg-0" style="--bs-scroll-height: 405px;">
-        
-        <% sections = Section.all.order(:id).to_a %>
 
         <!-- Cours -->
         <li class="nav-item dropdown me-1">
@@ -100,15 +98,15 @@
             Théorie
           </a>
           <ul class="dropdown-menu">
-            <% sections.each do |f| %>
-              <% if f.fondation %>
-                <li><%= link_to f.name, f, :class => "dropdown-item" %></li>
+            <% Section.get_all.each do |s| %>
+              <% if s[:fondation] %>
+                <li><%= link_to s[:name], section_path(s[:id]), :class => "dropdown-item" %></li>
               <% end %>
             <% end %>
             <li class="dropdown-divider"></li>
-            <% sections.each do |f| %>
-              <% if !f.fondation %>
-                <li><%= link_to f.name, f, :class => "dropdown-item" %></li>
+            <% Section.get_all.each do |s| %>
+              <% if !s[:fondation] %>
+                <li><%= link_to s[:name], section_path(s[:id]), :class => "dropdown-item" %></li>
               <% end %>
             <% end %>
             <% if signed_in? && current_user.admin? %>
@@ -124,9 +122,9 @@
             Problèmes
           </a>
           <ul class="dropdown-menu">
-            <% sections.each do |s| %>
-              <% if !s.fondation %>
-                <li><%= link_to s.name, section_problems_path(s), :class => "dropdown-item" %></li>
+            <% Section.get_all.each do |s| %>
+              <% if !s[:fondation] %>
+                <li><%= link_to s[:name], section_problems_path(s[:id]), :class => "dropdown-item" %></li>
               <% end %>
             <% end %>
             <li class="dropdown-divider"></li>

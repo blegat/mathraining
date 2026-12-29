@@ -286,7 +286,7 @@ class User < ActiveRecord::Base
   def self.level_from_rating(points)
     actuallevel = {id: 0, pt: 0, color: "#FF0000", name: "Undefined", feminine_name: "Undefined"} # For tests, when no color exists
     Color.get_all.each do |c|
-      if c.pt <= points
+      if c[:pt] <= points
         actuallevel = c
       else
         return actuallevel

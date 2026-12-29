@@ -12,6 +12,7 @@
 #  pt           :integer
 #
 class Color < ActiveRecord::Base
+  CACHE_KEY = "colors".freeze
 
   # VALIDATIONS
 
@@ -23,11 +24,21 @@ class Color < ActiveRecord::Base
   
   # OTHER METHODS
   
+  # Get all colors, with cache mechanism
   def self.get_all
-    if $allcolors.nil? || Rails.env.test? # Need to reload in tests because Colors can change
-      $allcolors = Color.order(:pt).to_a
+    Rails.cache.delete(CACHE_KEY) if Rails.env.test? # Because Color can change during tests
+    Rails.cache.fetch(CACHE_KEY, expires_in: 12.hours) do
+      Color.order(:pt).map do |c|
+        {
+          id: c.id,
+          color: c.color,
+          dark_color: c.dark_color,
+          femininename: c.femininename,
+          name: c.name,
+          pt: c.pt
+        }
+      end
     end
-    return $allcolors
   end
   
   # DEFAULTS

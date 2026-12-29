@@ -6,6 +6,7 @@ describe "Takentestcheck pages", virtualtest: true do
   subject { page }
   
   let!(:user) { FactoryBot.create(:advanced_user) }
+  let!(:other_user) { FactoryBot.create(:user) }
   let!(:virtualtest) { FactoryBot.create(:virtualtest, status: :published) }
   let!(:problem1) { FactoryBot.create(:problem, virtualtest: virtualtest, status: :published, position: 1) }
   let!(:problem2) { FactoryBot.create(:problem, virtualtest: virtualtest, status: :published, position: 2) }
@@ -13,6 +14,8 @@ describe "Takentestcheck pages", virtualtest: true do
   let!(:submission) { FactoryBot.create(:submission, user: user, problem: problem1, intest: true, status: :draft) }
   
   describe "anyone" do
+    before { sign_in other_user }
+    
     describe "visits any page just before the end of the test" do
       before do
         takentest.update_attribute(:taken_time, DateTime.now - (virtualtest.duration - 2).minutes)

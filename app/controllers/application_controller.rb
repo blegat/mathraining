@@ -70,27 +70,27 @@ class ApplicationController < ActionController::Base
     @no_marathon_for_newbies = false
     @no_new_user = false
     @first_submission_check = false
-    Globalvariable.all.each do |g|
-      if g.key == "under_maintenance"
-        @under_maintenance = g.value
-        @under_maintenance_message = g.message
-      elsif g.key == "no_new_submission"
-        @no_new_submission = g.value
-        @no_new_submission_message = g.message
-      elsif g.key == "limited_new_submissions"
-        @limited_new_submissions = g.value
-      elsif g.key == "temporary_closure"
-        @temporary_closure = g.value
-        @temporary_closure_message = g.message
-      elsif g.key == "limited_emails"
-        @limited_emails = g.value
-      elsif g.key == "no_marathon_for_newbies"
-        @no_marathon_for_newbies = g.value
-      elsif g.key == "no_new_user"
-        @no_new_user = g.value
-        @no_new_user_message = g.message
-      elsif g.key == "first_submission_check"
-        @first_submission_check = g.value
+    Globalvariable.get_all.each do |g|
+      if g[:key] == "under_maintenance"
+        @under_maintenance = g[:value]
+        @under_maintenance_message = g[:message]
+      elsif g[:key] == "no_new_submission"
+        @no_new_submission = g[:value]
+        @no_new_submission_message = g[:message]
+      elsif g[:key] == "limited_new_submissions"
+        @limited_new_submissions = g[:value]
+      elsif g[:key] == "temporary_closure"
+        @temporary_closure = g[:value]
+        @temporary_closure_message = g[:message]
+      elsif g[:key] == "limited_emails"
+        @limited_emails = g[:value]
+      elsif g[:key] == "no_marathon_for_newbies"
+        @no_marathon_for_newbies = g[:value]
+      elsif g[:key] == "no_new_user"
+        @no_new_user = g[:value]
+        @no_new_user_message = g[:message]
+      elsif g[:key] == "first_submission_check"
+        @first_submission_check = g[:value]
       end
     end
   end
@@ -346,6 +346,7 @@ class ApplicationController < ActionController::Base
   # Check if some test just got finished
   def check_takentests
     return unless request.format.html?
+    return unless signed_in?
     time_now = DateTime.now
     Takentestcheck.includes(:takentest, takentest: :virtualtest).all.each do |c|
       takentest = c.takentest

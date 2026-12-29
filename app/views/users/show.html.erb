@@ -582,7 +582,7 @@
     <% numerolevel = 0 %>
 
     <% niveaux.each do |n| %>
-      <% if niveau.id == n.id %>
+      <% if niveau[:id] == n[:id] %>
         <% numerolevel = nombrelevel %>
       <% end %>
       <% nombrelevel += 1 %>
@@ -637,14 +637,14 @@
         <% i = 1 %>
         var prec = 1000;
         <% niveaux.each do |n| %>
-          <% haut = [1 - (n.pt / maxi), 0].max %>
+          <% haut = [1 - (n[:pt] / maxi), 0].max %>
         
           // Points à gauche du graphique
           <% if i > 1 %>
             <% if haut > 0 %>
               if (H_size * <%= haut %> < prec - 15){
                 ctx.fillStyle = (is_dark ? 'white' : 'black');
-                ctx.fillText(<%= n.pt %>, W_offset - 6, H_offset + H_size * <%= haut %> + 5);
+                ctx.fillText(<%= n[:pt] %>, W_offset - 6, H_offset + H_size * <%= haut %> + 5);
                 prec = H_size * <%= haut %>;
               }
             <% end %>
@@ -654,7 +654,7 @@
           <% if haut > 0 %>
             ctx.beginPath();
             ctx.rect(W_offset, H_offset, W_size, H_size * <%= haut %>);
-            ctx.fillStyle = (is_dark ? '<%= n.dark_color %>' : '<%= n.color %>');
+            ctx.fillStyle = (is_dark ? '<%= n[:dark_color] %>' : '<%= n[:color] %>');
             ctx.fill();
           <% end %>
           <% i = i+1 %>
