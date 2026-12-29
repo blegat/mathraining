@@ -55,7 +55,13 @@ class ApplicationController < ActionController::Base
       if params.has_key?(:stop_benchmark)
         cookies.delete(:benchmark)
       else
-        @benchmark_start_time = Time.now
+        @benchmark = { start_time: Time.now, sql_queries: [], sql_query_count: 0, sql_subscriber: nil }
+        @benchmark[:sql_subscriber] = ActiveSupport::Notifications.subscribe("sql.active_record") do |_name, _start, _finish, _id, payload|
+          next if payload[:name] == "SCHEMA"
+          next if payload[:cached]
+          @benchmark[:sql_query_count] += 1
+          @benchmark[:sql_queries].push([payload[:name], 1000 * (_finish.to_f - _start.to_f)])
+        end
       end
     end
   end

@@ -47,8 +47,14 @@
       <%= render 'layouts/footer' %>
     </div>
     
-    <% if defined? @benchmark_start_time %>
-      <div class="mb-3 text-center">Temps total de chargement : <b><%= ((Time.now.to_f - @benchmark_start_time.to_f) * 1000).round(1) %> ms</b></div>
+    <% if defined? @benchmark %>
+      <div class="mb-3 text-center">Temps total de chargement : <b><%= ((Time.now.to_f - @benchmark[:start_time].to_f) * 1000).round(1) %> ms</b></div>
+      <div class="mb-3 text-center"><u>Requêtes SQL</u> : <b><%= @benchmark[:sql_queries].size %></b><br/>
+      <% @benchmark[:sql_queries].each do |q| %>
+        <%= q[0] %> (<%= q[1].round(1) %> ms)<br/>
+      <% end %>
+      </div>
+      <% ActiveSupport::Notifications.unsubscribe(@benchmark[:sql_subscriber]) %>
     <% end %>
   </body>
 </html>
