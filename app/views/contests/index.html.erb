@@ -12,7 +12,7 @@ Les problèmes des concours sont accessibles par tous, mais il est nécessaire d
 </div>
 <% end %>
 
-<% Contest.order("number DESC").all.each do |c| %>
+<% Contest.includes(:organizers).order("number DESC").all.each do |c| %>
   <% if !c.in_construction? || (signed_in? && c.is_organized_by_or_admin(current_user)) %>
   
     <% if c.in_construction? || (c.in_progress? && c.contestproblems.where(:status => [:in_progress, :in_correction, :corrected, :in_recorrection]).count == 0) %>
@@ -80,8 +80,10 @@ Les problèmes des concours sont accessibles par tous, mais il est nécessaire d
         <div class="g-col-12 g-col-md-24 module bottom-part">
           Organisé par 
           <% i = 0 %>
-          <% total = c.organizers.count %>
-          <% c.organizers.order(:last_name, :first_name).each do |o| %>
+          <% organizers = c.organizers.to_a %>
+          <% organizers.sort_by!{|o| [o.last_name, o.first_name]} %>
+          <% total = organizers.size %>
+          <% organizers.each do |o| %>
             <% i = i+1 %>
             <%= o.linked_name %><% if i == total - 1 %> et<% elsif i < total - 1 %>, <% else %>.<% end %>
           <% end %>

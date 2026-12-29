@@ -29,9 +29,10 @@
 
 <% if signed_in? %>
   <% c = 0 %>
-  <% total = @contest.organizers.count %>
+  <% organizers = @contest.organizers.order(:last_name, :first_name).to_a %>
+  <% total = organizers.size %>
   <p><i><%= plurialize("Organisateur", total) %> du concours : </i>
-  <% @contest.organizers.order(:last_name, :first_name).each do |o| %>
+  <% organizers.each do |o| %>
     <% c = c+1 %>
     <%= o.linked_name %><% if (signed_in? && current_user.admin?) && @contest.in_construction? %> (<%= link_to "supprimer", remove_organizer_contest_path(@contest, :user_id => o.id), method: :put, data: { confirm: "Êtes-vous #{current_user.sure} de vouloir supprimer #{o.name} des organisateurs de ce concours ?"} %>)<% end %><% if c == total - 1 %> et<% elsif c < total - 1 %>, <% else %>.<% end %>
   <% end %>
