@@ -27,9 +27,8 @@
 <% end %>
 </p>
 
-<% chapters = @section.chapters.select(:id, :name, :description, :online, :level, :nb_tries, :nb_completions, :publication_date).order(:level, :position) %>
-<% chapters_by_level = chapters.group_by{|c| c.level} %>
-<% chapters_id = chapters.map(&:id) %>
+<% chapters_id = @section.chapters.ids %>
+<% chapters_by_level = @section.chapters.includes(:prerequisites).select(:id, :name, :description, :online, :level, :nb_tries, :nb_completions, :publication_date).order(:level, :position).group_by{|c| c.level} %>
 
 <% unless signed_in? and current_user.admin? %>
   <% @chapter_status = [] %>

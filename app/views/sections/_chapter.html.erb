@@ -13,7 +13,9 @@
     <% if classe == "greyy" %>
       <p class="fw-bold mb-0">Pour pouvoir accéder aux exercices de ce chapitre, vous devez d'abord compléter :
       <% prems = true %>
-      <% chapter.prerequisites.order(:level, :position).each do |p| %>
+      <% prerequisites = chapter.prerequisites.to_a %>
+      <% prerequisites.sort_by!{|p| [p.level, p.position]} %>
+      <% prerequisites.each do |p| %>
         <% if (!signed_in? || !current_user.chapters.exists?(p.id)) %>
           <%= " - " if !prems %>
           <i><%= p.name %></i>
