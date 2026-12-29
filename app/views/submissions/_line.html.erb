@@ -73,7 +73,9 @@
 <% if show_correctors %>
   <td class="sub-user d-none d-lg-table-cell">
     <% premier = true %>
-    <% s.followings.order(:created_at).each do |f| %>
+    <% followings = s.followings.to_a %>
+    <% followings.sort_by!{|f| f.created_at} %>
+    <% followings.each do |f| %>
       <%= " - " if !premier %>
       <%= f.user.linked_name %>
       <% premier = false %>
