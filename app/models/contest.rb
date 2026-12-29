@@ -4,18 +4,21 @@
 #
 # Table name: contests
 #
-#  id               :integer          not null, primary key
-#  bronze_cutoff    :integer          default(0)
-#  description      :text
-#  end_time         :datetime
-#  gold_cutoff      :integer          default(0)
-#  medal            :boolean          default(FALSE)
-#  num_participants :integer          default(0)
-#  num_problems     :integer          default(0)
-#  number           :integer
-#  silver_cutoff    :integer          default(0)
-#  start_time       :datetime
-#  status           :integer          default("in_construction")
+#  id                     :integer          not null, primary key
+#  bronze_cutoff          :integer          default(0)
+#  description            :text
+#  end_time               :datetime
+#  gold_cutoff            :integer          default(0)
+#  medal                  :boolean          default(FALSE)
+#  num_corrected_problems :integer          default(0)
+#  num_first_ranked       :integer          default(0)
+#  num_participants       :integer          default(0)
+#  num_problems           :integer          default(0)
+#  number                 :integer
+#  score_first_ranked     :integer          default(0)
+#  silver_cutoff          :integer          default(0)
+#  start_time             :datetime
+#  status                 :integer          default("in_construction")
 #
 # Indexes
 #
@@ -134,6 +137,8 @@ class Contest < ActiveRecord::Base
     prevscore = -1
     i = 1
     rank = 0
+    num_first_rank = 0
+    score_first_rank = 0
     scores.each do |a|
       score = -a[0]
       u = a[1]
@@ -146,6 +151,8 @@ class Contest < ActiveRecord::Base
       if cs.nil?
         cs = Contestscore.new(:contest => self, :user_id => u)
       end
+      score_first_rank = score if rank == 1
+      num_first_rank += 1 if rank == 1
       cs.rank = rank
       cs.score = score
       if give_medals
@@ -168,7 +175,11 @@ class Contest < ActiveRecord::Base
     end
     
     # Change some details of the contest
-    self.update_attribute(:num_participants, scores.size)
+    self.update(:num_corrected_problems => probs.size,
+                :num_participants       => scores.size,
+                :num_first_ranked       => num_first_rank,
+                :score_first_ranked     => score_first_rank)
+                
     contest_fully_corrected = (self.contestproblems.where(:status => [:not_started_yet, :in_progress, :in_correction]).count == 0)
     if contest_fully_corrected
       self.completed!

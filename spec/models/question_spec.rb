@@ -12,6 +12,7 @@
 #  nb_correct       :integer          default(0)
 #  nb_first_guesses :integer          default(0)
 #  nb_wrong         :integer          default(0)
+#  number           :integer
 #  online           :boolean          default(FALSE)
 #  position         :integer
 #  statement        :text

@@ -23,6 +23,7 @@ describe "contests/show.html.erb", type: :view, contest: true do
       contest.in_construction!
       contestproblem1.in_construction!
       contestproblem2.in_construction!
+      contest.update_details # To have correct statistics
     end
     
     context "if the user is an admin" do
@@ -71,6 +72,8 @@ describe "contests/show.html.erb", type: :view, contest: true do
       contest.in_progress!
       contestproblem1.in_progress!
       contestproblem2.not_started_yet!
+      contest.update_details # To have correct statistics
+      contest.compute_new_contest_rankings # To have correct statistics
     end
     
     context "if the user is an admin" do
@@ -133,6 +136,8 @@ describe "contests/show.html.erb", type: :view, contest: true do
       contest.in_progress!
       contestproblem1.corrected!
       contestproblem2.in_progress!
+      contest.update_details # To have correct statistics
+      contest.compute_new_contest_rankings # To have correct statistics
     end
     
     context "if the user can participate" do
@@ -171,6 +176,8 @@ describe "contests/show.html.erb", type: :view, contest: true do
       contest.completed!
       contestproblem1.corrected!
       contestproblem2.corrected!
+      contest.update_details # To have correct statistics
+      contest.compute_new_contest_rankings # To have correct statistics
     end
     
     context "if the user is an organizer" do

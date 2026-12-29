@@ -24,6 +24,7 @@ describe "contests/index.html.erb", type: :view, contest: true do
       contest.in_construction!
       contestproblem1.in_construction!
       contestproblem2.in_construction!
+      contest.update_details # To have correct statistics
     end
     
     context "if the user is an admin" do
@@ -68,6 +69,8 @@ describe "contests/index.html.erb", type: :view, contest: true do
       contest.in_progress!
       contestproblem1.not_started_yet!
       contestproblem2.not_started_yet!
+      contest.update_details # To have correct statistics
+      contest.compute_new_contest_rankings # To have correct statistics
     end
     
     context "if the user can participate" do
@@ -99,6 +102,8 @@ describe "contests/index.html.erb", type: :view, contest: true do
       contest.in_progress!
       contestproblem1.corrected!
       contestproblem2.in_progress!
+      contest.update_details # To have correct statistics
+      contest.compute_new_contest_rankings # To have correct statistics
     end
     
     context "if the user can participate" do
@@ -118,13 +123,12 @@ describe "contests/index.html.erb", type: :view, contest: true do
   context "if the contest is finished" do
     let!(:contestsolution) { FactoryBot.create(:contestsolution, contestproblem: contestproblem1, user: user, score: 5, corrected: true) }
     let!(:contestsolution2) { FactoryBot.create(:contestsolution, contestproblem: contestproblem1, user: user2, score: 3, corrected: true) }
-    let!(:contestscore) { FactoryBot.create(:contestscore, contest: contest, user: user, rank: 1, score: 5) }
-    let!(:contestscore2) { FactoryBot.create(:contestscore, contest: contest, user: user2, rank: 2, score: 3) }
     before do
       contest.completed!
-      contest.update_attribute(:num_participants, 2)
       contestproblem1.corrected!
       contestproblem2.corrected!
+      contest.update_details # To have correct statistics
+      contest.compute_new_contest_rankings # To have correct statistics
     end
     
     context "if the user can participate" do

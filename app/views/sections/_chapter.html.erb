@@ -16,7 +16,7 @@
       <% prerequisites = chapter.prerequisites.to_a %>
       <% prerequisites.sort_by!{|p| [p.level, p.position]} %>
       <% prerequisites.each do |p| %>
-        <% if (!signed_in? || !current_user.chapters.exists?(p.id)) %>
+        <% if (!signed_in? || @chapter_status[p.id] != "solved") %>
           <%= " - " if !prems %>
           <i><%= p.name %></i>
           <% prems = false %>

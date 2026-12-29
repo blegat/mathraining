@@ -2,18 +2,21 @@
 #
 # Table name: contests
 #
-#  id               :integer          not null, primary key
-#  bronze_cutoff    :integer          default(0)
-#  description      :text
-#  end_time         :datetime
-#  gold_cutoff      :integer          default(0)
-#  medal            :boolean          default(FALSE)
-#  num_participants :integer          default(0)
-#  num_problems     :integer          default(0)
-#  number           :integer
-#  silver_cutoff    :integer          default(0)
-#  start_time       :datetime
-#  status           :integer          default("in_construction")
+#  id                     :integer          not null, primary key
+#  bronze_cutoff          :integer          default(0)
+#  description            :text
+#  end_time               :datetime
+#  gold_cutoff            :integer          default(0)
+#  medal                  :boolean          default(FALSE)
+#  num_corrected_problems :integer          default(0)
+#  num_first_ranked       :integer          default(0)
+#  num_participants       :integer          default(0)
+#  num_problems           :integer          default(0)
+#  number                 :integer
+#  score_first_ranked     :integer          default(0)
+#  silver_cutoff          :integer          default(0)
+#  start_time             :datetime
+#  status                 :integer          default("in_construction")
 #
 # Indexes
 #

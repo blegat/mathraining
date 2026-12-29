@@ -65,8 +65,8 @@
 <% end %>
 
 <% tab = 0 %>
-<% nb_prob = @contest.contestproblems.count %>
-<% nb_prob_corrected = @contest.contestproblems.where(:status => [:corrected, :in_recorrection]).count %>
+<% nb_prob = @contest.num_problems %>
+<% nb_prob_corrected = @contest.num_corrected_problems %>
 
 <% if nb_prob_corrected > 0 %>
   <% if params.has_key?:tab %>

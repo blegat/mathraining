@@ -6,6 +6,7 @@
 #
 #  id               :integer          not null, primary key
 #  archiving_date   :date
+#  correctors_only  :boolean          default(FALSE)
 #  explanation      :text             default("-")
 #  first_solve_time :datetime
 #  last_solve_time  :datetime
@@ -24,8 +25,9 @@
 #
 # Indexes
 #
-#  index_problems_on_number      (number) UNIQUE
-#  index_problems_on_section_id  (section_id)
+#  index_problems_on_number            (number) UNIQUE
+#  index_problems_on_publication_date  (publication_date)
+#  index_problems_on_section_id        (section_id)
 #
 include ApplicationHelper
 

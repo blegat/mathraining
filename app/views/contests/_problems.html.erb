@@ -1,5 +1,7 @@
 <% organizer = signed_in? && @contest.is_organized_by_or_admin(current_user) %>
 
+<% all_sols = Contestsolution.joins(:contestproblem).where("contestproblems.contest_id = ? AND contestsolutions.official = ?", @contest.id, false).group(:contestproblem_id, :corrected, :score).count %>
+
 <% @contest.contestproblems.order(:number).each do |p| %>
   <% can_see_statement = (organizer || p.at_least(:in_progress)) %>
   <% can_see_origin = (organizer || p.at_least(:in_correction)) %>
@@ -42,18 +44,18 @@
       <div class="g-col-12 g-col-md-10 g-col-lg-8 g-col-xl-7 module right-part">
         <center><h5>Statistiques</h5></center>
         <% if p.at_least(:in_progress) %>
-          <% sols = p.contestsolutions.where(:official => false).group(:corrected, :score).count %>
-          <% nb_sol = sols.sum{|x| x.second} %>
+          <% sols = all_sols.select{|key, value| key[0] == p.id} %>
+          <% nb_sol = sols.sum{|key, value| value} %>
           Tenté par <b><%= nb_sol %></b> <%= plurialize("personne", nb_sol) %><br/>
           <% if p.at_least(:corrected) %>
-            <% nb_perfect = sols[[true, 7]] %>
+            <% nb_perfect = sols[[p.id, true, 7]] %>
             <% nb_perfect = 0 if nb_perfect.nil? %>
             Scores parfaits : <b><%= nb_perfect %></b>
           <% elsif p.in_correction? %>
             En cours de correction
             <% if organizer %>
-              <% nb_corrected = sols.sum{|x| (x.first[0] ? x.second : 0)} %>
-              <% nb_partly_corrected = sols.sum{|x| (!x.first[0] && x.first[1] >= 0 ? x.second : 0)} %>
+              <% nb_corrected = sols.sum{|key, value| (key[1] ? value : 0)} %>
+              <% nb_partly_corrected = sols.sum{|key, value| (!key[1] && key[2] >= 0 ? value : 0)} %>
               <% nb_not_corrected = nb_sol - nb_corrected - nb_partly_corrected %>
               <% pct_corrected = (nb_corrected/nb_sol.to_f)*100 %>
               <% pct_partly_corrected = (nb_partly_corrected/nb_sol.to_f)*100 %>

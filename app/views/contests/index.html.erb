@@ -57,7 +57,7 @@ Les problèmes des concours sont accessibles par tous, mais il est nécessaire d
       
       <div class="g-col-12 g-col-md-12 module right-info">
         <h5>Statistiques</h5>
-        <% nb_prob_corrected = c.contestproblems.where(:status => [:corrected, :in_recorrection]).count %>
+        <% nb_prob_corrected = c.num_corrected_problems %>
         <% if nb_prob_corrected == 0 %>
           <i>Aucun problème corrigé</i>
         <% else %>
@@ -71,9 +71,7 @@ Les problèmes des concours sont accessibles par tous, mais il est nécessaire d
             <i>Personne n'a résolu de problème</i>
           <% else %>
             <b><%= num_participants %></b> participants classés<br/>
-            <% bestscore = c.contestscores.where(:rank => 1).first.score %>
-            <% numbest = c.contestscores.where(:rank => 1).count %>
-            Meilleur score : <b><%= bestscore %>/<%= 7*nb_prob_corrected %></b> (<%= numbest %> fois)
+            Meilleur score : <b><%= c.score_first_ranked %>/<%= 7*nb_prob_corrected %></b> (<%= c.num_first_ranked %> fois)
           <% end %>
         <% end %>
       </div>
