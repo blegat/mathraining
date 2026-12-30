@@ -30,7 +30,7 @@ var showFalse = function() {
   <% else %>
     <h3>Soumissions étoilées</h3>
   <% end %>
-  <% starsubmissions = problem.submissions.select(:id, :status, :star, :user_id, :problem_id, :intest, :created_at, :last_comment_time).includes(:user).where.not(:user => current_user).where(:status => :correct, :star => true).order('created_at') %>
+  <% starsubmissions = problem.submissions.select(:id, :status, :star, :user_id, :problem_id, :intest, :created_at, :last_comment_time).includes(:user).where.not(:user => current_user).where(:status => :correct, :star => true).order('created_at').to_a %>
   <% if starsubmissions.empty? %>
     <p>Aucune soumission.</p>
   <% else %>
@@ -92,7 +92,7 @@ var showFalse = function() {
 <% end %>
 
 <% def show_waiting_submissions(problem) %>
-  <% submissions = problem.submissions.select(:id, :status, :star, :user_id, :problem_id, :intest, :created_at, :last_comment_time).includes(:user).where.not(:user => current_user).where(:status => :waiting).order('created_at') %>
+  <% submissions = problem.submissions.select(:id, :status, :star, :user_id, :problem_id, :intest, :created_at, :last_comment_time).includes(:user).where.not(:user => current_user).where(:status => :waiting).order('created_at').to_a %>
   
   <% if !submissions.empty? %>
     <h3>Soumissions en attente</h3>
@@ -131,7 +131,7 @@ var showFalse = function() {
   <% @cansendnewcomment = @cansendnewsub %>
   <% date_submission_allowed = nil %>
   <% nonewcomment_reason = nil %>
-  <% mysubmissions = problem.submissions.select(:id, :status, :star, :user_id, :problem_id, :intest, :created_at, :last_comment_time).where(:user => current_user).where.not(:status => :draft).order('created_at DESC') %>
+  <% mysubmissions = problem.submissions.select(:id, :status, :star, :user_id, :problem_id, :intest, :created_at, :last_comment_time).where(:user => current_user).where.not(:status => :draft).order('created_at DESC').to_a %>
 
   <% current_user_has_star = false %>
   <% if !mysubmissions.empty? %>
