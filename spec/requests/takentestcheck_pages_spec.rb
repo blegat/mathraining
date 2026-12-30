@@ -6,7 +6,7 @@ describe "Takentestcheck pages", virtualtest: true do
   subject { page }
   
   let!(:user) { FactoryBot.create(:advanced_user) }
-  let!(:other_user) { FactoryBot.create(:user) }
+  let!(:other_user) { FactoryBot.create(:advanced_user) }
   let!(:virtualtest) { FactoryBot.create(:virtualtest, status: :published) }
   let!(:problem1) { FactoryBot.create(:problem, virtualtest: virtualtest, status: :published, position: 1) }
   let!(:problem2) { FactoryBot.create(:problem, virtualtest: virtualtest, status: :published, position: 2) }

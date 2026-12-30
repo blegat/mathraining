@@ -5,7 +5,7 @@ describe "layouts/_header.html.erb", type: :view, layout: true do
 
   subject { rendered }
 
-  let(:user) { FactoryBot.create(:user, last_forum_visit_time: DateTime.now - 1.day) }
+  let(:user) { FactoryBot.create(:advanced_user, last_forum_visit_time: DateTime.now - 1.day) }
   let(:corrector) { FactoryBot.create(:corrector) }
   let(:admin) { FactoryBot.create(:admin) }
   let(:root) { FactoryBot.create(:root) }

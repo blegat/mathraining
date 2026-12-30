@@ -80,7 +80,7 @@
       <% end %>
       
       <!-- Corrections (pour les étudiants non-correcteurs) -->
-      <% if signed_in? && !current_user.admin? %>
+      <% if signed_in? && !current_user.admin? && has_enough_points(current_user) %>
         <% noti = current_user.notified_submissions.count %>
         <% if noti != 0 %>
           <%= link_to "#{noti}", notifs_path, class: "btn btn-info #{ 'ms-2' if current_user.corrector? }" %>

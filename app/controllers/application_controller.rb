@@ -352,7 +352,7 @@ class ApplicationController < ActionController::Base
   # Check if some test just got finished
   def check_takentests
     return unless request.format.html?
-    return unless signed_in?
+    return unless signed_in? && has_enough_points(current_user)
     time_now = DateTime.now
     Takentestcheck.includes(:takentest, takentest: :virtualtest).all.each do |c|
       takentest = c.takentest
