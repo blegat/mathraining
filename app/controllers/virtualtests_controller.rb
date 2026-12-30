@@ -109,7 +109,7 @@ class VirtualtestsController < ApplicationController
   # Check that current user is currently doing the virtualtest
   def user_in_test
     virtualtest_status = current_user.test_status(@virtualtest)
-    if virtualtest_status == "not_started"
+    if virtualtest_status == "not_started" || virtualtest_status == "admin"
       render 'errors/access_refused'
     elsif virtualtest_status == "finished"
       # Smoothly redirect because it can happen when timer stops

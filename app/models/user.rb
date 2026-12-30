@@ -247,6 +247,7 @@ class User < ActiveRecord::Base
 
   # Gives the status for the given virtual test ("not_started", "in_progress", "finished")
   def test_status(virtualtest)
+    return "admin" if self.admin?
     x = self.takentests.where(:virtualtest => virtualtest).first
     if x.nil?
       return "not_started"

@@ -30,7 +30,7 @@
 
   <% Virtualtest.order(:number).all.each do |t| %>
   
-    <% next if t.waiting_publication? && !current_user.admin? %>
+    <% next if !current_user.admin? && t.waiting_publication? %>
 
     <!-- Vérifie si on a accès à ce test virtuel -->
     <% access = true %>
@@ -68,11 +68,11 @@
       
     <% classe = "" %>
     <!-- Si (administrateur et en ligne) OU (étudiant et pas encore fait) : jaune -->
-    <% if (current_user.admin? && !t.waiting_publication?) || (!current_user.admin? && status == "not_started") %>
+    <% if (status == "admin" && !t.waiting_publication?) || status == "not_started" %>
       <% classe = "yellowy" %>
 
     <!-- Si (administrateur et pas en ligne) OU (étudiant et en cours) : orange -->
-    <% elsif (current_user.admin? && t.waiting_publication?) || status == "in_progress" %>
+    <% elsif (status == "admin" && t.waiting_publication?) || status == "in_progress" %>
       <% classe = "orangey" %>
 
     <!-- Sinon : déjà fait donc vert -->
@@ -89,7 +89,7 @@
       <div class="grid content"> <!-- 12 columns below 'md', 24 columns from 'md' (see module.scss) -->
       
         <!-- Prérequis (si admin) -->
-        <% if current_user.admin? %>
+        <% if status == "admin" %>
           <div class="g-col-12 g-col-md-24 intro">
             <b>Prérequis : </b>
             <% prems = true %>
@@ -113,7 +113,7 @@
         <!-- Statistiques -->
         <% nb_u = num_users_by_test[t.id] %>
         <% nb_u = 0 if nb_u.nil? %>
-        <% compute_statistics = (current_user.admin? || (nb_u >= 3 && status == "finished")) %>
+        <% compute_statistics = (status == "admin" || (nb_u >= 3 && status == "finished")) %>
         
         <% arr = Array.new %>
         <% moy = 0 %>
@@ -145,9 +145,9 @@
         <% can_online = true %>
         <% total = 0 %>
         <!-- Si admin ou étudiant ayant commencé : on affiche les problèmes -->
-        <% if current_user.admin? || status != "not_started" %>
+        <% if status != "not_started" %>
         
-          <% if !current_user.admin? && status == "finished" && !user_subs_by_problem_computed %>
+          <% if status == "finished" && !user_subs_by_problem_computed %>
             <% user_subs_by_problem_computed = true %>
             <% current_user.submissions.where(:intest => true).each do |s| %>
               <% user_subs_by_problem[s.problem_id] = s %>
@@ -160,7 +160,7 @@
             
             <% sc_show = "" %>
             <% sub_id = -1 %>
-            <% if !current_user.admin? && status == "finished" %>
+            <% if status == "finished" %>
               <% s = user_subs_by_problem[p.id] %>
               <% if s.nil? %>
                 <% sc_show = "0" %>
@@ -179,7 +179,7 @@
             <div class="g-col-12 g-col-md-18 g-col-lg-19 module left-part">
               <% can_see_statement = (status == "in_progress" || p.can_be_seen_by(current_user, @no_new_submission)) %>
               <center><h5>
-              <% if !current_user.admin? && status == "in_progress" %>
+              <% if status == "in_progress" %>
                 <%= link_to "Problème #{h+1}", virtualtest_path(t, :p => p.id) %>
               <% elsif !can_see_statement %>
                 Problème <%= h+1 %>
@@ -190,7 +190,7 @@
               <% end %>
               </h5></center>
               <!-- Déplacer -->
-              <% if current_user.admin? && t.waiting_publication? && nb_prob > 1 %>
+              <% if status == "admin" && t.waiting_publication? && nb_prob > 1 %>
                 <p class="text-center">Déplacer ce problème vers le
                 <%= link_to "haut", order_problem_path(p, :new_position => problems[h-1].position), :method => :put if h > 0 %>
                 <%= "-" if h > 0 && h < nb_prob-1 %>
@@ -206,9 +206,9 @@
             </div>
 
             <div class="g-col-12 g-col-md-6 g-col-lg-5 module right-part">
-              <center><h5>Score<%= " moyen" if current_user.admin? %></h5></center>
+              <center><h5>Score<%= " moyen" if status == "admin" %></h5></center>
               <div class="fs-2">
-              <% if current_user.admin? %>
+              <% if status == "admin" %>
                 <%= arr[h].round(1) if arr[h] >= 0 %>
                 <%= "-" if arr[h] < 0 %>
               <% elsif status == "in_progress" %>
@@ -225,7 +225,7 @@
         <% end %>
         
         <!-- Si l'étudiant n'a pas encore commencé le test -->
-        <% if !current_user.admin? && status == "not_started" %>
+        <% if status == "not_started" %>
           <% if current_user.can_write_submission? %>
             <div class="g-col-12 g-col-md-24 text-center">
               <%= link_to "Commencer ce test", begin_test_virtualtest_path(t), :method => :put, class: "btn btn-lg btn-ld-light-dark #{'disabled' if (@no_new_submission || current_user.has_sanction_of_type(:no_submission) || in_skin?)}", data: (Rails.env.test? ? {} : { confirm: "Êtes-vous certain de vouloir commencer ce test ? Soyez #{current_user.sure} d'avoir #{t.duration / 60}h#{"0" if (t.duration % 60) < 10}#{t.duration % 60} devant vous !" }) %>
@@ -239,7 +239,7 @@
         <% end %>
         
         <!-- Si étudiant en test --->
-        <% if !current_user.admin? && status == "in_progress" %>
+        <% if status == "in_progress" %>
           <% initial = Takentest.where(:user_id => current_user.id, :virtualtest_id => t.id).first.taken_time %>
           <% depart = initial.to_i %>
           <% @virtualtest = t %>
@@ -250,7 +250,7 @@
         <% end %>
         
         <!-- Si étudiant qui a fini -->
-        <% if !current_user.admin? && status == "finished" %>
+        <% if status == "finished" %>
           <div class="g-col-12 g-col-md-24 module bottom-part">
             <h5>Score</h5>
             <span class="fw-bold fs-2">
@@ -265,7 +265,7 @@
         <% end %>
         
         <!-- Si test en construction -->
-        <% if t.waiting_publication? && current_user.admin? %>
+        <% if t.waiting_publication? && status == "admin" %>
           <div class="g-col-12 g-col-md-24">
             <p class="mb-2 text-center">
             <%= link_to "Modifier ce test", edit_virtualtest_path(t) %> - <%= link_to "Supprimer ce test", t, method: :delete, data: { confirm: "Êtes-vous #{current_user.sure} de vouloir supprimer ce test virtuel ? Cela ne supprimera pas les problèmes associés." } %>
