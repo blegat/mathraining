@@ -16,8 +16,21 @@
 <% else %>
 
   <% compteur = 0 %>
+  
+  <% if !current_user.admin? %>
+    <% completed_chapters = current_user.chapters.ids.to_set %>
+  <% end %>
+  
+  <% sum_of_scores_by_problem = nil %>
+  <% num_subs_to_exclude_by_problem = nil %>
+  <% num_users_by_test = nil %>
+  
+  <% user_subs_by_problem_computed = false %>
+  <% user_subs_by_problem = {} %>
 
   <% Virtualtest.order(:number).all.each do |t| %>
+  
+    <% next if t.waiting_publication? && !current_user.admin? %>
 
     <!-- Vérifie si on a accès à ce test virtuel -->
     <% access = true %>
@@ -26,44 +39,48 @@
     <% pre = Array.new %>
     <% niveaumoyen = 0.0 %>
 
-    <% problems = t.problems.order(:position).to_a %>
+    <% problems = t.problems.includes(:chapters).order(:position).to_a %>
     <% problems.each do |p| %>
       <% nb_prob += 1 %>
       <% niveaumoyen += p.level %>
       <% p.chapters.each do |c| %>
         <% pre.push(c) %>
-        <% access = false if !current_user.chap_solved?(c) %>
+        <% access = false if !current_user.admin? && !completed_chapters.include?(c.id) %>
       <% end %>
     <% end %>
+    
+    <% next if !access %>
+    
+    <% if compteur == 0 %>
+      <!-- Some SQL requests used for all virtualtests -->
+      <% sum_of_scores_by_problem = Submission.where(:intest => true).where.not(:status => [:draft, :waiting, :waiting_forever]).group(:problem_id).sum(:score) %>
+      <% num_subs_to_exclude_by_problem = Submission.where(:intest => true, :status => [:waiting, :waiting_forever]).group(:problem_id).count %>
+      <% num_users_by_test = Takentest.where(:status => :finished).group(:virtualtest_id).count %>
+    <% end %>
+    <% compteur += 1 %>
 
     <!-- Calcul du niveau moyen -->
     <% if nb_prob > 0 %>
       <% niveaumoyen = niveaumoyen / nb_prob.to_f %>
     <% end %>
 
-    <% access = false if t.waiting_publication? %>
-    <% access = true if current_user.admin? %>
-
-    <!-- Si on a accès à ce test virtuel -->
-    <% if access %>
-      <% compteur = compteur + 1 %>
-      <% status = current_user.test_status(t) %>
+    <% status = current_user.test_status(t) %>
       
-      <% classe = "" %>
-      <!-- Si (administrateur et en ligne) OU (étudiant et pas encore fait) : jaune -->
-      <% if (current_user.admin? && !t.waiting_publication?) || (!current_user.admin? && status == "not_started") %>
-        <% classe = "yellowy" %>
+    <% classe = "" %>
+    <!-- Si (administrateur et en ligne) OU (étudiant et pas encore fait) : jaune -->
+    <% if (current_user.admin? && !t.waiting_publication?) || (!current_user.admin? && status == "not_started") %>
+      <% classe = "yellowy" %>
 
-      <!-- Si (administrateur et pas en ligne) OU (étudiant et en cours) : orange -->
-      <% elsif (current_user.admin? && t.waiting_publication?) || status == "in_progress" %>
-        <% classe = "orangey" %>
+    <!-- Si (administrateur et pas en ligne) OU (étudiant et en cours) : orange -->
+    <% elsif (current_user.admin? && t.waiting_publication?) || status == "in_progress" %>
+      <% classe = "orangey" %>
 
-      <!-- Sinon : déjà fait donc vert -->
-      <% else %>
-        <% classe = "greeny" %>
-      <% end %>
+    <!-- Sinon : déjà fait donc vert -->
+    <% else %>
+      <% classe = "greeny" %>
+    <% end %>
       
-      <table class="table table-bordered virtualtest <%= classe %>">
+    <table class="table table-bordered virtualtest <%= classe %>">
       <tr><td class="title">
       <center><h4>Test #<%= t.number %><%= " (en construction)" if t.waiting_publication? %></h4></center>
       </td></tr>
@@ -94,26 +111,33 @@
         </div>
         
         <!-- Statistiques -->
-        <% nb_u = t.takentests.where(:status => :finished).count %>
+        <% nb_u = num_users_by_test[t.id] %>
+        <% nb_u = 0 if nb_u.nil? %>
+        <% compute_statistics = (current_user.admin? || (nb_u >= 3 && status == "finished")) %>
         
-        <% moy = 0 %>
         <% arr = Array.new %>
-        <% h = 0 %>
-        <% problems.each do |p| %>
-          <% sc = p.submissions.where(:intest => true).where.not(:status => [:draft, :waiting, :waiting_forever]).sum(:score) %>
-          <% nb_u_real = nb_u - p.submissions.where(:intest => true, :status => [:waiting, :waiting_forever]).count %>
-          <% arr[h] = sc.to_f / nb_u_real if nb_u_real > 0 %>
-          <% arr[h] = -1 if nb_u_real <= 0 %>
-          <% moy = moy + arr[h] if arr[h] >= 0 %>
-          <% moy = -1000 if arr[h] < 0 %>
-          <% h = h+1 %>
+        <% moy = 0 %>
+        <% if compute_statistics %>
+          <% h = 0 %>
+          <% problems.each do |p| %>
+            <% sc = sum_of_scores_by_problem[p.id] %>
+            <% sc = 0 if sc.nil? %>
+            <% nb_u_to_exclude = num_subs_to_exclude_by_problem[p.id] %>
+            <% nb_u_to_exclude = 0 if nb_u_to_exclude.nil? %>
+            <% nb_u_real = nb_u - nb_u_to_exclude %>
+            <% arr[h] = sc.to_f / nb_u_real if nb_u_real > 0 %>
+            <% arr[h] = -1 if nb_u_real <= 0 %>
+            <% moy += arr[h] if arr[h] >= 0 %>
+            <% moy = -1000 if arr[h] < 0 %>
+            <% h += 1 %>
+          <% end %>
         <% end %>
         
         <div class="g-col-12 g-col-md-12 module right-info pb-2">
           <h5>Statistiques</h5>
           Terminé par <b><%= nb_u %></b> <%= plurialize("personne", nb_u) %><br/>
-          <% if current_user.admin? || (nb_u >= 3 && status == "finished") %>
-            Score moyen : <b><%= moy.round(1) if moy >= 0 %><%= "-" if moy < 0 %> / <%= 7*h %></b>
+          <% if compute_statistics %>
+            Score moyen : <b><%= moy.round(1) if moy >= 0 %><%= "-" if moy < 0 %> / <%= 7*problems.size %></b>
           <% end %>
         </div>
         
@@ -122,6 +146,14 @@
         <% total = 0 %>
         <!-- Si admin ou étudiant ayant commencé : on affiche les problèmes -->
         <% if current_user.admin? || status != "not_started" %>
+        
+          <% if !current_user.admin? && status == "finished" && !user_subs_by_problem_computed %>
+            <% user_subs_by_problem_computed = true %>
+            <% current_user.submissions.where(:intest => true).each do |s| %>
+              <% user_subs_by_problem[s.problem_id] = s %>
+            <% end %>
+          <% end %>
+        
           <% h = 0 %>
           <% problems.each do |p| %>
             <% can_online = false if !p.published? %>
@@ -129,7 +161,7 @@
             <% sc_show = "" %>
             <% sub_id = -1 %>
             <% if !current_user.admin? && status == "finished" %>
-              <% s = p.submissions.where(user_id: current_user.id, intest: true).first %>
+              <% s = user_subs_by_problem[p.id] %>
               <% if s.nil? %>
                 <% sc_show = "0" %>
               <% elsif s.score == -1 %>
@@ -256,8 +288,7 @@
         
       </div>
       </td></tr>
-      </table>
-    <% end %>
+    </table>
   <% end %>
 
   <!-- Ajouter un test -->
