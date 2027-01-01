@@ -3,12 +3,10 @@
 <% show_archived = params.has_key?(:archived) %>
 
 <h1><%= title_2("Problèmes", @section.name) %>
-<% if Problem.where(:status => :archived).count > 0 %>
 <span class="h4"> -
 <%= link_to "Archives", section_problems_path(@section, :archived => 1) unless show_archived %>
 <%= link_to "Actuels", section_problems_path(@section) if show_archived %>
 </span>
-<% end %>
 <button class="information-tag" onclick="return Info.toggle();">?</button>
 </h1>
 
