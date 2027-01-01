@@ -8,6 +8,22 @@
   <% can_close_submission_directly = false %>
 <% end %>
 
+<% if @submission.user == current_user && @submission.wrong? && @last_correction_user_id != -1 && @last_correction_user_id != current_user.id %>
+  <div class="card mb-3">
+    <h5 class="card-header">Commentaire ou nouvelle soumission ?</h5>
+    <div class="card-body">
+      <p class="mb-2">Votre solution est erronée ou incomplète. Deux options s'offrent à vous :</p>
+      <ul class="mb-3">
+      <li class="mb-1">Si l'idée générale de votre solution est correcte mais que vous devez apporter une justification complémentaire,
+      faire une modification ou corriger une erreur, alors écrivez simplement un commentaire ci-dessous.</li>
+      <li>Si votre solution est totalement incorrecte et que vous souhaitez en écrire une nouvelle (essentiellement différente),
+      alors faites une nouvelle soumission.</li>
+      </ul>
+      <p class="mb-0 fst-italic">Merci de respecter cette règle pour simplifier la vie des correcteurs et leur faire gagner du temps !</p>
+    </div>
+  </div>
+<% end %>
+
 <div id="theCorrection">
 <h4>Poster un commentaire</h4>
 
