@@ -724,6 +724,12 @@
           previousr = r;
           h = H_size - H_size * (r / maxi);
           ctx.lineTo(W_offset + w, H_offset + h);
+          if (j < graph_int_times.length - 1 && graph_points[j] * graph_points[j+1] < 0) {
+            // Start a new path because the direction changes, to avoid weird spike in the graph
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(W_offset + w, H_offset + h);
+          }
         }
         
         ctx.stroke();
