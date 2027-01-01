@@ -21,7 +21,6 @@ describe "corrections/_index.html.erb", type: :view, correction: true do
         render partial: "corrections/index"
         should have_no_selector("h4", text: "Commentaires")
         expect(response).not_to render_template(:partial => "shared/_post")
-        should have_no_content("Votre solution est erronée")
       end
     end
     
@@ -36,7 +35,6 @@ describe "corrections/_index.html.erb", type: :view, correction: true do
         should have_selector("h4", text: "Commentaires")
         expect(response).to render_template(:partial => "shared/_post", :locals => {ms: correction1})
         expect(response).to render_template(:partial => "shared/_post", :locals => {ms: correction2})
-        should have_content("Votre solution est erronée")
       end
       
       context "and there is one more correction from the user" do
@@ -45,7 +43,6 @@ describe "corrections/_index.html.erb", type: :view, correction: true do
         it "does not render the message about how to correct a solution anymore" do
           render partial: "corrections/index"
           expect(response).to render_template(:partial => "shared/_post", :locals => {ms: correction3})
-          should have_no_content("Votre solution est erronée")
         end
       end
     end
@@ -62,7 +59,6 @@ describe "corrections/_index.html.erb", type: :view, correction: true do
       it "does not render the message about how to correct a solution" do
         render partial: "corrections/index"
         expect(response).to render_template(:partial => "shared/_post", :locals => {ms: correction})
-        should have_no_content("Votre solution est erronée")
       end
     end
   end

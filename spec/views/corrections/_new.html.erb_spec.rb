@@ -12,6 +12,7 @@ describe "corrections/_new.html.erb", type: :view, correction: true do
   before do
     assign(:problem, submission.problem)
     assign(:submission, submission)
+    assign(:last_correction_user_id, -1)
   end
   
   context "if the user is the submission owner" do
