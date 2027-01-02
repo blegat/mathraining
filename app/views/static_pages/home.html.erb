@@ -7,7 +7,13 @@
     <% see_prepublished = (current_user.corrector? || current_user.admin?) %>
     <% available = (p.published? && (see_prepublished || !p.correctors_only?)) %>
     <% can_be_seen = p.can_be_seen_by(current_user, false, false) %>
-    Un <%= available && can_be_seen ? link_to("nouveau problème", p) : "nouveau problème" %> de <b><%= p.section.name.downcase %></b> de <b>niveau <%= p.level %></b> <%= available ? "a été" : "sera" %> <%= "pré" if see_prepublished %>publié le <b><%= write_date_only(p.publication_date) %> à <%= see_prepublished ? "8h" : "20h" %></b>.
+    Un <%= available && can_be_seen ? link_to("nouveau problème", p) : "nouveau problème" %> de <b><%= p.section.name.downcase %></b> de <b>niveau <%= p.level %></b> <%= available ? "a été" : "sera" %> <%= "pré" if see_prepublished %>publié
+    <% if p.publication_date == Date.today %>
+      <b>aujourd'hui
+    <% else %>
+      le <b><%= write_date_only(p.publication_date) %>
+    <% end %>
+    à <%= see_prepublished ? "8h" : "20h" %></b>.
     <% unless current_user.admin? %>
       <% if can_be_seen %>
         Vous <%= available ? "avez" : "aurez" %> bien accès à celui-ci !
